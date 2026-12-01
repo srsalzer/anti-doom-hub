@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="robots" content="noindex">
+<title>Hub</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{
+  --study:#0a84ff; --create:#ff9f0a; --read:#30d158; --gym:#ff453a; --ideas:#ffd60a; --social:#ff375f; --sleep:#5e5ce6;
+  --text:#fff; --text2:rgba(255,255,255,.72); --text3:rgba(255,255,255,.5);
+  --glass:rgba(255,255,255,.12); --glass-strong:rgba(255,255,255,.18); --stroke:rgba(255,255,255,.18);
+  --sheet:rgba(28,30,38,.82);
+  --radius:22px; --drain:0;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  color-scheme:dark;
+}
+body.late{
+  --study:#6f9fd8; --create:#d9934a; --read:#7fbf7a; --gym:#d9735f; --ideas:#d9b85a; --social:#d97a8c; --sleep:#9f8fe0;
+  --text:#f6e7d3; --text2:rgba(246,231,211,.7); --text3:rgba(246,231,211,.45);
+  --glass:rgba(255,190,140,.08); --glass-strong:rgba(255,190,140,.14); --stroke:rgba(255,200,160,.16);
+  --sheet:rgba(34,26,22,.88);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0b0f1a}
+body{margin:0;background:transparent;color:var(--text)}
+body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#bg{position:fixed;inset:-2px;background:#0b0f1a center/cover no-repeat;z-index:-3;
+  filter:saturate(calc(1 - .92*var(--drain))) brightness(calc(1 - .6*var(--drain)));transform:scale(1.02)}
+body.late #bg{filter:saturate(calc(.55 - .5*var(--drain))) sepia(.35) brightness(calc(.55 - .3*var(--drain)))}
+#scrim{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.32) 30%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.72) 100%)}
+#dim{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#07080c;opacity:calc(.55*var(--drain))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 18px) calc(var(--sar) + 16px) calc(var(--sab) + 110px) calc(var(--sal) + 16px)}
+
+/* Hero */
+.hero{min-height:46vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:18px;text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 18px rgba(0,0,0,.55)}
+.place{font-size:15px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px}
+.title{font-size:34px;font-weight:700;letter-spacing:.2px;line-height:1.12;margin:4px 0 2px}
+.clock{font-size:17px;color:var(--text2);font-variant-numeric:tabular-nums}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);font-size:14px;font-weight:600;text-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--study);display:inline-block}
+
+/* Glass card */
+.card{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);padding:16px;margin:12px 0;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);animation:rise .5s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.card h2{font-size:20px;font-weight:700;margin:0 0 4px}
+.card h3{font-size:13px;font-weight:600;color:var(--text2);margin:0 0 10px}
+.muted{color:var(--text2)} .small{font-size:13px} .tiny{font-size:11px;color:var(--text3)}
+.section-title{font-size:22px;font-weight:700;margin:26px 4px 6px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.section-sub{font-size:14px;color:var(--text2);margin:0 4px 6px}
+
+/* Today strip */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat span{font-size:11px;color:var(--text2)}
+
+/* Buttons and chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:14px;
+  background:var(--glass-strong);border:1px solid var(--stroke);font-weight:600;font-size:16px;transition:transform .15s ease,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#fff;color:#111;border-color:transparent}
+body.late .btn.primary{background:#f3d9b8;color:#2a1c12}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>.btn{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:8px 13px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);font-size:15px;font-weight:500;min-height:38px}
+.chip.on{background:#fff;color:#111}
+body.late .chip.on{background:#f3d9b8;color:#2a1c12}
+input[type=text],input[type=number],textarea{width:100%;background:rgba(0,0,0,.22);border:1px solid var(--stroke);border-radius:12px;padding:11px 12px;outline:none;font-size:16px}
+input:focus,textarea:focus{border-color:rgba(255,255,255,.5)}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--text2);margin:14px 0 6px}
+
+/* Move cards */
+.move{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px}
+.move .icon{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:800;font-size:18px;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.move .body{flex:1;min-width:0}
+.move .t{font-weight:700;font-size:17px}
+.move .s{font-size:14px;color:var(--text2)}
+.move .why{font-size:13px;color:var(--c);font-weight:600;margin-top:2px;filter:brightness(1.25)}
+.move .go{flex:none;min-height:38px;padding:8px 14px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;font-size:15px}
+.move .x{font-size:12px;color:var(--text3);margin-top:4px;padding:2px 0;font-weight:500}
+.move.pinned{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--c);color:#fff;margin-left:6px;vertical-align:2px}
+
+/* Check-in */
+.q-text{font-size:24px;font-weight:700;line-height:1.2;margin:6px 0 4px}
+.divider{height:1px;background:var(--stroke);margin:14px 0}
+.reels{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:var(--text2)}
+.reels input{width:84px}
+
+/* Scroll zone */
+.zone{margin-top:40px;padding-top:10px}
+.zone h2{font-size:22px;font-weight:700;color:var(--text2);margin:0 4px 4px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--text3);filter:grayscale(1);opacity:.6}
+.tile .ic{width:60px;height:60px;border-radius:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:18px;color:rgba(255,255,255,.55)}
+.limits{font-size:12px;color:var(--text3);margin:18px 6px 0;line-height:1.45}
+
+/* Tab bar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);display:flex;gap:4px;padding:5px;border-radius:999px;
+  background:rgba(30,32,40,.55);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);z-index:20}
+.tabbar button{padding:10px 22px;border-radius:999px;font-weight:600;font-size:15px;color:var(--text2)}
+.tabbar button.on{background:rgba(255,255,255,.9);color:#111}
+
+/* Sheet */
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);
+  border:1px solid var(--stroke);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(var(--sab) + 22px);animation:up .4s cubic-bezier(.2,.9,.25,1.05) both}
+.sheet.full{max-height:100vh;height:100%;border-radius:0;padding-top:calc(var(--sat) + 14px);background:rgba(14,16,22,.94)}
+body.late .sheet.full{background:rgba(26,20,16,.95)}
+.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 12px}
+.step{padding:12px 0;border-bottom:1px solid var(--stroke)}
+.step:last-of-type{border-bottom:0}
+.step h4{margin:0 0 4px;font-size:16px}
+.step.done h4::after{content:" \2713";color:var(--read)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ring{display:block;margin:10px auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* Insights */
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:10px;padding:2px;margin:8px 0 4px}
+.seg button{flex:1;padding:7px;border-radius:8px;font-size:14px;font-weight:600;color:var(--text2)}
+.seg button.on{background:rgba(255,255,255,.85);color:#111}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px}
+.kv b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kv span{font-size:12px;color:var(--text2)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px}
+.bars i{flex:1;background:var(--social);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.bars-x{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:8px 0;border-bottom:1px solid var(--stroke);font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.list li:last-child{border-bottom:0}
+.hbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--c,#fff)}
+
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 12px);transform:translateX(-50%);background:rgba(30,32,40,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border:1px solid var(--stroke);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:92vw;animation:fade .2s both}
+.dbg{position:fixed;right:calc(var(--sar) + 10px);top:calc(var(--sat) + 8px);z-index:50;font-size:13px;display:flex;flex-direction:column-reverse;align-items:flex-end}
+.dbg .panel{max-height:75vh;overflow:auto}
+.dbg .panel{background:rgba(10,10,14,.92);border:1px solid var(--stroke);border-radius:14px;padding:10px;width:260px;margin-bottom:6px}
+.dbg .panel .btn{min-height:32px;padding:6px 10px;font-size:13px;margin:3px 0;width:100%}
+.dbg input{font-size:13px;padding:6px}
+[hidden]{display:none!important}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="scrim"></div><div id="dim"></div>
+
+<div class="wrap" id="hubView">
+  <header class="hero" id="hero"></header>
+  <div id="today"></div>
+  <div id="pinned"></div>
+  <div id="checkin"></div>
+  <h2 class="section-title" id="movesTitle">Better moves</h2>
+  <div id="moves"></div>
+  <div id="capture"></div>
+  <p class="limits">Phase 1 can't force-close an app or count reels. Reels are estimated from time (about 3 a minute on Reels and TikTok). Real kick-out and real tracking come in Phase 2.</p>
+  <section class="zone" id="zone"></section>
+  <p class="tiny" id="credit" style="margin:30px 6px 0"></p>
+</div>
+
+<div class="wrap" id="insightsView" hidden></div>
+
+<nav class="tabbar">
+  <button data-act="tab" data-tab="hub" class="on">Hub</button>
+  <button data-act="tab" data-tab="insights">Insights</button>
+</nav>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+<div id="dbgRoot"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+(function(){
+'use strict';
+var BASE = JSON.stringify(window.HUB_CONFIG), C = window.HUB_CONFIG, QB = window.HUB_QUESTIONS || [], FU = window.HUB_FOLLOWUPS || {};
+var KEY = 'hub.v1', DKEY = 'hub.debugClock';
+var params = new URLSearchParams(location.search);
+var DEBUG = params.get('debug') === '1';
+
+/* ---------- utils ---------- */
+function $(s, r){ return (r || document).querySelector(s); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+function ordinal(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function cap(s){ s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+var MIN = 60000, HOUR = 3600000, DAY = 86400000;
+
+/* ---------- clock (debug can fake it) ---------- */
+function dbgClock(){ if (!DEBUG) return null; try { return JSON.parse(localStorage.getItem(DKEY)); } catch(e){ return null; } }
+function now(){ var d = dbgClock(); return (d && isFinite(d.fake)) ? new Date(d.fake + (Date.now() - d.real)) : new Date(); }
+function T(){ return now().getTime(); }
+function dayStart(t){ var d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+function dayKey(t){ var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function hm(s){ var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
+function minsOfDay(d){ return d.getHours() * 60 + d.getMinutes(); }
+function isLate(d){
+  d = d || now(); var m = minsOfDay(d), s = hm(C.lateNight.start), e = hm(C.lateNight.end);
+  return s < e ? (m >= s && m < e) : (m >= s || m < e);
+}
+function timeBucket(d){ var h = d.getHours(); if (isLate(d) || h >= 22) return 'night'; if (h < 12) return 'morning'; if (h < 17) return 'afternoon'; return 'evening'; }
+function fmtTime(d){ var h = d.getHours(), m = d.getMinutes(); return ((h % 12) || 12) + ':' + pad(m) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function fmtHour(h){ h = (h + 24) % 24; return ((h % 12) || 12) + (h < 12 ? 'am' : 'pm'); }
+function parseDate(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]).getTime(); }
+function daysBetween(a, b){ return Math.round((dayStart(b) - dayStart(a)) / DAY); }
+
+/* ---------- storage ---------- */
+var memStore = null;
+function fresh(){
+  return { v:1, settings:{}, book:{ title:C.book.title, page:C.book.page }, lastExport:null, lastRecapWeek:null,
+    events:[], sessions:[], questionnaire:[], questionsShown:[], moves:{}, captures:[], firstSeen:null };
+}
+function load(){
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e){ raw = memStore; }
+  var s = fresh();
+  if (raw) { try { var o = JSON.parse(raw); for (var k in o) s[k] = o[k]; } catch(e){} }
+  return s;
+}
+var S = load();
+if (!S.firstSeen) S.firstSeen = T();
+// Personal settings live only on this phone (loaded from a private file), never in the public repo.
+function applyPersonal(){
+  var P = S.personal || {};
+  C = JSON.parse(BASE);
+  ['name','finals','finalsEnd','moves','moreOf','apps','lateNight','passMinutes','passOptions','chillPasses'].forEach(function(k){ if (P[k] !== undefined) C[k] = P[k]; });
+  QB = (window.HUB_QUESTIONS || []).concat(P.questions || []);
+}
+applyPersonal();
+function save(){
+  var cut = T() - 120 * DAY;
+  S.events = S.events.filter(function(e){ return e.t > cut; });
+  S.questionsShown = S.questionsShown.filter(function(e){ return e.t > cut; });
+  S.sessions = S.sessions.filter(function(e){ return e.start > cut; });
+  var raw = JSON.stringify(S);
+  try { localStorage.setItem(KEY, raw); } catch(e){ memStore = raw; }
+}
+function log(type, app, data){ S.events.push({ t:T(), type:type, app:app || null, data:data || {} }); save(); }
+
+/* ---------- URL params ---------- */
+var FROM = (params.get('from') || '').toLowerCase() || null;
+if (FROM && !appById(FROM)) FROM = null;
+var CHECKIN = params.get('checkin') === '1';
+var RAWQ = params.get('q');
+var VISIT = FROM ? 'v' + T() : null;
+var passIssued = false, visitWon = false, abandonLogged = false;
+if (FROM) log('redirect_shown', FROM, { visit:VISIT, checkin:CHECKIN });
+// Clean the URL so a reload doesn't count as another open.
+try { history.replaceState(null, '', location.pathname + (DEBUG ? '?debug=1' : '')); } catch(e){}
+
+/* ---------- derived data ---------- */
+function appById(id){ for (var i = 0; i < C.apps.length; i++) if (C.apps[i].id === id) return C.apps[i]; return null; }
+function evIn(type, a, b){ return S.events.filter(function(e){ return e.type === type && e.t >= a && e.t < (b || Infinity); }); }
+function today0(){ return dayStart(T()); }
+function opensToday(){ return evIn('redirect_shown', today0()).length; }
+function passesToday(){ return evIn('unlock_passed', today0()).length; }
+function sessionsIn(a, b){ return S.sessions.filter(function(s){ return s.start >= a && s.start < (b || Infinity); }); }
+function sessMin(s){ return Math.max(0, Math.min(s.passMin, (T() - s.start) / MIN)); }
+function sessReels(s){ var f = s.passMin ? sessMin(s) / s.passMin : 1; return (s.reelsEst || 0) * (s.reelsEdited ? 1 : f); }
+function sumMin(list){ return Math.round(list.reduce(function(a, s){ return a + sessMin(s); }, 0)); }
+function sumReels(list){ return Math.round(list.reduce(function(a, s){ return a + sessReels(s); }, 0)); }
+function redirectStats(a, b){
+  var visits = evIn('redirect_shown', a, b).map(function(e){ return e.data.visit; });
+  var lost = {}; evIn('unlock_passed', a, (b || Infinity) + 2 * HOUR).forEach(function(e){ if (e.data.visit) lost[e.data.visit] = 1; });
+  var won = visits.filter(function(v){ return !lost[v]; }).length;
+  return { visits:visits.length, won:won, rate:pct(won, visits.length) };
+}
+var REASON_LABEL = { tired:'Tired', bored:'Bored', avoiding:'Avoiding something', 'winding down':'Winding down / chill', habit:'Habit', fomo:'FOMO' };
+function latestQ(){ return S.questionnaire.length ? S.questionnaire[S.questionnaire.length - 1] : null; }
+function weekGoal(){ var q = latestQ(); return q && q.answers.goal ? q.answers.goal : ''; }
+function moreOf(){ var q = latestQ(); return q && q.answers.moreOf ? q.answers.moreOf : []; }
+var REASON_MAP = { tired:'tired', bored:'bored', avoiding:'avoiding', 'avoiding work':'avoiding', chill:'winding down', 'winding down':'winding down', 'wind down':'winding down', habit:'habit', fomo:'fomo' };
+function latestReason(){
+  var best = null, bt = 0;
+  S.events.forEach(function(e){
+    var r = null;
+    if (e.type === 'checkin_answer' && e.data.step === 'whatsup') r = e.data.value;
+    if (e.type === 'unlock_started' && e.data.intent) r = e.data.intent;
+    if (r && REASON_MAP[String(r).toLowerCase()] && e.t >= bt){ best = REASON_MAP[String(r).toLowerCase()]; bt = e.t; }
+  });
+  var q = latestQ();
+  if (q && q.t > bt && q.answers.pulls && q.answers.pulls.length) best = REASON_MAP[q.answers.pulls[0].toLowerCase()] || best;
+  return (best && T() - Math.max(bt, q ? q.t : 0) < 3 * DAY) ? best : best;
+}
+function lastTag(){
+  for (var i = S.sessions.length - 1; i >= 0; i--){ var t = S.sessions[i].tag; if (t && t !== 'skipped') return { tag:t, t:S.sessions[i].start }; }
+  return null;
+}
+function nextFinal(){
+  var t0 = today0(), list = (C.finals || []).map(function(f){ return { course:f.course, t:parseDate(f.date) }; })
+    .filter(function(f){ return f.t >= t0; }).sort(function(a, b){ return a.t - b.t; });
+  if (!list.length) return null;
+  return { course:list[0].course, days:daysBetween(T(), list[0].t) };
+}
+function finalsMode(){ var d = now(), h = d.getHours(); return T() < parseDate(C.finalsEnd) + DAY && h >= 8 && h < 22; }
+function questionsToday(){ var t0 = today0(); return S.questionsShown.filter(function(q){ return q.t >= t0; }).length; }
+function slots(){
+  var nf = nextFinal(), top = scoreMoves()[0];
+  var app = appById(FROM) || appById(lastSessionApp()) || C.apps[0];
+  var last = S.sessions[S.sessions.length - 1];
+  return {
+    app: app.name, minutes: last ? last.passMin : C.passMinutes, opensToday: String(Math.max(1, opensToday())),
+    topMove: top ? top.title.toLowerCase() : '', book: S.book.title, page: String(S.book.page),
+    nextFinal: nf ? nf.course : '', daysToFinal: nf ? String(nf.days) : '', weekGoal: weekGoal(),
+    moreOf: moreOf().length ? moreOf()[0].toLowerCase() : ''
+  };
+}
+function fill(str, sl){
+  var missing = false;
+  var out = String(str).replace(/\{(\w+)\}/g, function(_, k){ var v = sl[k]; if (v === undefined || v === '' || v === null){ missing = true; return ''; } return v; });
+  return missing ? null : out;
+}
+function lastSessionApp(){ var s = S.sessions[S.sessions.length - 1]; return s ? s.app : null; }
+
+/* ---------- moves ---------- */
+function moreMap(){ var m = {}; (C.moreOf || []).forEach(function(o){ m[o.label] = o.move; }); return m; }
+function moveDef(id){ for (var i = 0; i < C.moves.length; i++) if (C.moves[i].id === id) return C.moves[i]; return null; }
+// Each move can carry: night ('yes' = shown late and boosted after 10:30pm, 'no' = pushed down after 10:30pm),
+// reasons {reason: why}, tags {lastContentTag: why}, finals (pinned first in finals mode), after 'HH:MM', onlyWhenReason.
+function scoreMoves(opts){
+  opts = opts || {};
+  var d = now(), t = T(), late = isLate(d), m = minsOfDay(d);
+  var after1030 = late || m >= hm('22:30');
+  var mm = moreMap(), reason = latestReason(), lt = lastTag(), more = moreOf().map(function(x){ return mm[x]; });
+  var nf = nextFinal(), sl = { nextFinal: nf ? nf.course : 'your next final', book:S.book.title, page:S.book.page };
+  var out = [];
+  C.moves.forEach(function(mv){
+    var st = S.moves[mv.id] || {};
+    if (!opts.all && st.hiddenUntil && st.hiddenUntil > t) return;
+    if (late && mv.night !== 'yes') return;
+    if (mv.after && !late && m < hm(mv.after)) return;
+    if (mv.onlyWhenReason && reason !== mv.onlyWhenReason) return;
+    var sc = mv.base, why = '', pinned = false;
+    if (more.indexOf(mv.id) >= 0){ sc += 3; why = 'You said you want more of this.'; }
+    if (!st.lastDone || t - st.lastDone > 3 * DAY){ sc += 2; if (!why) why = st.lastDone ? 'Haven\'t done it in a few days.' : ''; }
+    if (after1030){ if (mv.night === 'yes'){ sc += 5; why = why || 'Late. This one helps you sleep.'; } if (mv.night === 'no') sc -= 3; }
+    if (mv.onlyWhenReason){ sc += 8; }
+    if (reason && mv.reasons && mv.reasons[reason]){ sc += 4; why = mv.reasons[reason]; }
+    if (lt && t - lt.t < 12 * HOUR && mv.tags && mv.tags[lt.tag]){ sc += 4; why = mv.tags[lt.tag]; }
+    if (finalsMode() && mv.finals){ sc += 1000; pinned = true; why = why || (nf ? nf.course + ' in ' + nf.days + (nf.days === 1 ? ' day.' : ' days.') : 'Finals mode.'); }
+    out.push({ id:mv.id, mv:mv, score:sc, why:why, pinned:pinned,
+      title: fill(mv.title, sl) || mv.title, sub: fill(mv.sub, sl) || mv.sub, nudge: fill(mv.nudge, sl) || mv.nudge });
+  });
+  out.sort(function(a, b){ return b.score - a.score; });
+  return out;
+}
+var ICON = { study:'S', create:'M', read:'R', gym:'G', ideas:'I', social:'F', sleep:'Z' };
+var GLYPH = { study:'✎', create:'♫', read:'❧', gym:'↑', ideas:'★', social:'☺', sleep:'☾' };
+
+/* ---------- question picking ---------- */
+function cleanQ(q){
+  if (!q) return null;
+  q = String(q).replace(/[\u2012-\u2015]/g, ', ').replace(/["\u201C\u201D\u00AB\u00BB`]/g, '').replace(/^['\u2018\u2019]+|['\u2018\u2019]+$/g, '');
+  q = q.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').trim();
+  if (q.length < 8 || q.length > 160 || !/\?$/.test(q)) return null;
+  return q;
+}
+function pickBank(){
+  var d = now(), late = isLate(d), tb = timeBucket(d), reason = latestReason(), nth = questionsToday() + 1, sl = slots(), t = T();
+  var recent = {}; S.questionsShown.forEach(function(q){ if (q.source === 'bank' && t - q.t < 5 * DAY) recent[q.id] = 1; });
+  function ok(q, strictRecent){
+    if (q.late === true && !late) return false;
+    if (q.late === false && late) return false;
+    if (q.time && q.time.indexOf(tb) < 0) return false;
+    if (q.reason && q.reason !== reason) return false;
+    if (q.minNth && nth < q.minNth) return false;
+    if (strictRecent && recent[q.id]) return false;
+    return fill(q.text, sl) !== null;
+  }
+  var pool = QB.filter(function(q){ return ok(q, true); });
+  if (late){ var lp = pool.filter(function(q){ return q.late === true || q.reason === 'tired'; }); if (lp.length && Math.random() < .7) pool = lp; }
+  if (!pool.length) { // everything used recently: take the least recently shown that fits
+    var fits = QB.filter(function(q){ return ok(q, false); });
+    var lastT = {}; S.questionsShown.forEach(function(q){ lastT[q.id] = q.t; });
+    fits.sort(function(a, b){ return (lastT[a.id] || 0) - (lastT[b.id] || 0); });
+    pool = fits.slice(0, 1);
+  }
+  if (!pool.length) return { id:'fallback', text:'Do you actually want to open ' + sl.app + ' right now?' };
+  // Weighted pick: questions that led to redirects get picked more.
+  var stats = qStats();
+  var ws = pool.map(function(q){ var s = stats[q.id] || { n:0, r:0 }; return 1 + 3 * (s.r + 1) / (s.n + 2); });
+  var tot = ws.reduce(function(a, b){ return a + b; }, 0), r = Math.random() * tot;
+  for (var i = 0; i < pool.length; i++){ r -= ws[i]; if (r <= 0) break; }
+  var q = pool[Math.min(i, pool.length - 1)];
+  return { id:q.id, text:cap(fill(q.text, sl)) };
+}
+function qStats(){
+  var m = {}; S.questionsShown.forEach(function(q){ var k = q.id; m[k] = m[k] || { n:0, r:0, text:q.text, source:q.source }; m[k].n++; if (q.redirected) m[k].r++; m[k].text = q.text; });
+  return m;
+}
+function markVisit(redirected){
+  if (!VISIT) return;
+  S.questionsShown.forEach(function(q){ if (q.visit === VISIT) q.redirected = redirected; });
+  save();
+}
+
+/* ---------- context for Hub Pass ---------- */
+function buildContext(){
+  var nf = nextFinal(), top = scoreMoves().slice(0, 3).map(function(m){ return m.title; }).join(', ');
+  var nth = questionsToday() + 1, tones = ['friendly','curious','funny','blunt'];
+  var tone = nth >= 3 ? 'blunt' : tones[(new Date(T()).getDate() + nth) % 4];
+  return [weekGoal() || 'not set', top, S.book.title + ' p.' + S.book.page, nf ? nf.course : 'none', nf ? nf.days : '', tone]
+    .map(function(x){ return String(x).replace(/[|;]/g, ' ').replace(/\s+/g, ' ').trim(); }).join(';').slice(0, 300);
+}
+
+/* ---------- actions that leave the page ---------- */
+function shortcut(name, text){ return 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(text); }
+function go(url){
+  if (DEBUG) toast('Would open: ' + decodeURIComponent(url).slice(0, 90));
+  window.__lastNav = url;
+  if (DEBUG && localStorage.getItem('hub.dryRun') === '1') return;
+  setTimeout(function(){ location.href = url; }, DEBUG ? 600 : 0);
+}
+function passCap(min){ return isLate() ? Math.min(min, C.lateNight.passMax) : min; }
+function issuePass(appId, minutes, via){
+  var app = appById(appId); minutes = passCap(minutes);
+  S.sessions.push({ app:appId, start:T(), passMin:minutes, tag:null, reelsEst:Math.round(minutes * app.reelsPerMin), lateNight:isLate() });
+  passIssued = true;
+  log('unlock_passed', appId, { minutes:minutes, via:via, visit:VISIT });
+  markVisit(false);
+  go(shortcut('Hub Pass', appId + '|' + minutes + '|' + buildContext()));
+}
+function runMove(id, source){
+  var mv = moveDef(id); if (!mv) return;
+  var st = S.moves[id] = S.moves[id] || {};
+  st.lastDone = T(); st.skipsInRow = 0;
+  log('move_chosen', FROM, { move:id, source:source || 'card', visit:VISIT });
+  visitWon = true; markVisit(true);
+  var a = mv.action;
+  if (a.type === 'open') go(shortcut('Hub Open', a.app));
+  else if (a.type === 'timer') go(shortcut('Hub Timer', a.minutes + '|' + a.label));
+  else if (a.type === 'capture'){ var inp = $('#capInput'); if (inp){ inp.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(function(){ inp.focus(); }, 350); } toast('Two minutes. One line.'); }
+  else toast('Nice. Logged.');
+  renderAll();
+}
+function dismissMove(id){
+  var st = S.moves[id] = S.moves[id] || {};
+  st.skipsInRow = (st.skipsInRow || 0) + 1;
+  if (st.skipsInRow >= 3){ st.hiddenUntil = T() + DAY; st.skipsInRow = 0; toast('Hidden for 24 hours.'); }
+  log('move_dismissed', null, { move:id });
+  renderMoves();
+}
+
+/* ---------- abandon = redirect win ---------- */
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden && VISIT && !passIssued && !abandonLogged){
+    abandonLogged = true; log('abandoned', FROM, { visit:VISIT, chose:visitWon }); markVisit(true);
+  }
+});
+
+/* ---------- toast ---------- */
+var toastTimer;
+function toast(msg){
+  var r = $('#toastRoot'); r.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ r.innerHTML = ''; }, 2600);
+}
+
+/* ---------- hero ---------- */
+var place;
+function placeOfDay(){ var n = Math.floor((dayStart(T()) - new Date(2026, 0, 1).getTime()) / DAY); return C.places[((n % C.places.length) + C.places.length) % C.places.length]; }
+function setBackground(){
+  place = placeOfDay();
+  var bg = $('#bg'), grad = 'linear-gradient(160deg,' + place.g[0] + ',' + place.g[1] + ')';
+  bg.style.backgroundImage = grad;
+  var url = 'https://images.unsplash.com/photo-' + place.photo + '?w=1200&q=75&auto=format&fit=crop';
+  var img = new Image();
+  img.onload = function(){ bg.style.backgroundImage = 'url("' + url + '"),' + grad; };
+  img.src = url;
+  $('#credit').innerHTML = esc(place.name) + '. Photo via <a href="https://unsplash.com" style="color:inherit">Unsplash</a>.';
+}
+function greeting(d){ var h = d.getHours(), n = C.name ? ', ' + C.name : ''; if (isLate(d) || h < 5) return 'Still up' + n + '?'; if (h < 12) return 'Good morning' + n; if (h < 17) return 'Good afternoon' + n; if (h < 22) return 'Good evening' + n; return 'Late one' + n; }
+function renderHero(){
+  var d = now(), nf = nextFinal(), chips = '';
+  if (T() < parseDate(C.finalsEnd) + DAY){
+    var left = daysBetween(T(), parseDate(C.finalsEnd));
+    chips += '<span class="pill"><i class="dot"></i>Finals end in ' + left + (left === 1 ? ' day' : ' days') + '</span>';
+    if (nf) chips += '<span class="pill">Next: ' + esc(nf.course) + (nf.days === 0 ? ' today' : ' in ' + nf.days + 'd') + '</span>';
+  }
+  if (FROM) chips += '<span class="pill" style="color:var(--text2)">You opened ' + esc(appById(FROM).name) + '</span>';
+  $('#hero').innerHTML = '<div class="place">⌖ ' + esc(place.name) + '</div>' +
+    '<h1 class="title">' + esc(greeting(d)) + '</h1>' +
+    '<div class="clock" id="clock">' + fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }) + '</div>' +
+    (chips ? '<div class="chips-row">' + chips + '</div>' : '');
+}
+function renderToday(){
+  var t0 = today0(), ss = sessionsIn(t0), rs = redirectStats(t0);
+  $('#today').innerHTML = '<div class="card" style="padding:14px 10px"><div class="strip">' +
+    stat(opensToday(), 'opens') + stat(ss.length, 'sessions') + stat('~' + sumMin(ss), 'est. min') + stat('~' + sumReels(ss), 'est. reels') +
+    stat(rs.rate + '%', 'Hub won') + '</div></div>';
+  function stat(v, l){ return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
+}
+
+/* ---------- pinned cards: recap, backup, questionnaire ---------- */
+var QN_FORCE = false, QN_LATER = false, QN_OPEN = false;
+function questionnaireDue(){
+  var q = latestQ(); if (!q) return true;
+  return T() - q.t >= C.questionnaireEveryDays * DAY;
+}
+function dataDays(){ var m = {}; S.events.forEach(function(e){ m[dayKey(e.t)] = 1; }); return Object.keys(m).length; }
+function backupDue(){
+  if (S.lastExport) return T() - S.lastExport >= C.backupEveryDays * DAY;
+  return dataDays() >= 3;
+}
+function renderPinned(){
+  var h = '';
+  if (!S.personal) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Load your personal settings</b><div class="small muted">Pick your private settings file from Files. It stays on this phone.</div></div><button class="btn primary" data-act="import">Load</button></div>';
+  if (backupDue()){
+    h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Back up your Hub data.</b><div class="small muted">' +
+      (S.lastExport ? 'Last backup was ' + daysBetween(S.lastExport, T()) + ' days ago.' : 'Safari can clear site data, and this is the only copy.') +
+      '</div></div><button class="btn primary" data-act="export">Back up</button></div>';
+  }
+  if (QN_FORCE || (questionnaireDue() && !QN_LATER)){
+    if (QN_OPEN || QN_FORCE) h += questionnaireHTML();
+    else h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Your 3-day check is due</b><div class="small muted">Six quick ones. It tunes your moves and questions.</div></div><button class="btn primary" data-act="qn-open">Start</button></div>';
+  }
+  $('#pinned').innerHTML = h;
+}
+var QN = null;
+var PULL_OPTS = ['Bored','Avoiding work','Tired','Winding down','Habit','FOMO'];
+function questionnaireHTML(){
+  var prev = latestQ();
+  if (!QN) QN = { goal:'', moreOf:prev ? prev.answers.moreOf.slice() : [], pulls:[], rating:0, stop:'' };
+  function chips(opts, sel, key){ return '<div class="chips">' + opts.map(function(o){ return '<button class="chip' + (sel.indexOf(o) >= 0 ? ' on' : '') + '" data-act="qn-chip" data-key="' + key + '" data-val="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>'; }
+  return '<div class="card" id="qnCard"><h2>Quick check, every 3 days</h2><div class="small muted">Takes a minute. It tunes your moves and questions.</div>' +
+    '<label class="f" for="qnGoal">Biggest thing to get done this week</label><input type="text" id="qnGoal" value="' + esc(QN.goal) + '" placeholder="e.g. ace the stats final">' +
+    '<label class="f">What do you want more of?</label>' + chips((C.moreOf || []).map(function(o){ return o.label; }), QN.moreOf, 'moreOf') +
+    '<label class="f">What\'s been pulling you to scroll?</label>' + chips(PULL_OPTS, QN.pulls, 'pulls') +
+    '<label class="f">Current book and page</label><div style="display:flex;gap:8px"><input type="text" id="qnBook" value="' + esc(S.book.title) + '" style="flex:3"><input type="number" id="qnPage" value="' + esc(S.book.page) + '" style="flex:1" inputmode="numeric"></div>' +
+    '<label class="f">How did the last few days go?</label><div class="chips">' + [1,2,3,4,5].map(function(n){ return '<button class="chip' + (QN.rating === n ? ' on' : '') + '" data-act="qn-rate" data-val="' + n + '" style="min-width:48px">' + n + '</button>'; }).join('') + '</div>' +
+    '<label class="f" for="qnStop">One thing to stop doing</label><input type="text" id="qnStop" value="' + esc(QN.stop) + '">' +
+    '<div class="row"><button class="btn" data-act="qn-later">Later</button><button class="btn primary" data-act="qn-save">Save</button></div></div>';
+}
+function qnSync(){ var g = $('#qnGoal'); if (g){ QN.goal = g.value; QN.stop = $('#qnStop').value; QN.book = $('#qnBook').value; QN.page = $('#qnPage').value; } }
+
+/* ---------- check-in ---------- */
+var CI = null;
+function untaggedSession(){
+  var s = S.sessions[S.sessions.length - 1];
+  if (s && !s.tag && T() > s.start + s.passMin * MIN) return s;
+  return null;
+}
+function startCheckin(){
+  var need = CHECKIN || !!untaggedSession();
+  if (!need) return;
+  var ai = cleanQ(RAWQ), q;
+  if (ai) q = { id:'ai', text:ai, source:'ai' };
+  else { var b = pickBank(); q = { id:b.id, text:b.text, source:'bank' }; }
+  S.questionsShown.push({ t:T(), id:q.id, source:q.source, text:q.text, redirected:false, visit:VISIT });
+  save();
+  CI = { step:'q', q:q, lead:{} };
+}
+function ciAnswer(step, value){ log('checkin_answer', FROM, { step:step, value:value, qid:CI.q.id, source:CI.q.source }); }
+function fu(key, sl){ CI.lead[key] = CI.lead[key] || pick(FU[key] || ['']); return fill(CI.lead[key], sl || slots()) || CI.lead[key].replace(/\{\w+\}/g, 'it'); }
+function chillMinutes(){
+  var n = evIn('checkin_answer', today0()).filter(function(e){ return e.data.value === 'chill'; }).length;
+  var seq = C.chillPasses; return passCap(seq[clamp(n - 1, 0, seq.length - 1)]);
+}
+function renderCheckin(){
+  var el = $('#checkin'), s = untaggedSession();
+  if (!CI && !s){ el.innerHTML = ''; return; }
+  var h = '<div class="card">';
+  if (s){
+    var app = appById(s.app);
+    h += '<h3>Check-in</h3><div style="font-size:17px;font-weight:600">Last session: ~' + s.passMin + ' min on ' + esc(app.name) + '. Mostly:</div><div class="chips">' +
+      ['sports','music','friends','memes','news','other'].map(function(t){ return '<button class="chip" data-act="tag" data-val="' + t + '">' + cap(t) + '</button>'; }).join('') + '</div>' +
+      '<div class="reels">Est. reels <input type="number" id="reelsInput" inputmode="numeric" value="' + Math.round(s.reelsEst) + '"><button class="small muted" data-act="tag" data-val="skipped" style="margin-left:auto">Skip</button></div>';
+    if (CI) h += '<div class="divider"></div>';
+  } else if (CI) h += '<h3>Check-in</h3>';
+  if (CI) h += ciStepHTML();
+  el.innerHTML = h + '</div>';
+}
+function moveBtn(m, src){ return '<button class="btn full" style="justify-content:flex-start;margin-top:8px;--c:var(--' + m.mv.cat + ')" data-act="ci-move" data-id="' + m.id + '" data-src="' + src + '"><span class="move" style="padding:0;gap:10px"><span class="icon" style="width:30px;height:30px;border-radius:9px;font-size:14px">' + GLYPH[m.mv.cat] + '</span></span>' + esc(m.title) + '</button>'; }
+function ciStepHTML(){
+  var st = CI.step, top = scoreMoves(), sl = slots(), app = appById(FROM || lastSessionApp()) || null;
+  if (st === 'q') return '<div class="q-text">' + esc(CI.q.text) + '</div>' + (CI.q.source === 'ai' ? '<div class="tiny">Written on your phone by Apple\'s on-device model</div>' : '') +
+    '<div class="row"><button class="btn primary" data-act="ci" data-step="q" data-val="yeah">Yeah</button><button class="btn" data-act="ci" data-step="q" data-val="not really">Not really</button></div>';
+  if (st === 'yes') return '<div class="q-text" style="font-size:20px">' + esc(fu('yes')) + '</div>' + top.slice(0, 3).map(function(m){ return moveBtn(m, 'checkin_yes'); }).join('');
+  if (st === 'nudge'){ var t = top[0]; return '<div class="muted">' + esc(fu('nudgeLead')) + '</div><div class="q-text" style="font-size:21px">' + esc(t.nudge) + '</div>' +
+    '<div class="row"><button class="btn primary" data-act="ci-move" data-id="' + t.id + '" data-src="checkin_nudge">Okay, fine</button><button class="btn" data-act="ci" data-step="nudge" data-val="still no">Still no</button></div>'; }
+  if (st === 'whatsup') return '<div class="q-text" style="font-size:21px">' + esc(fu('whatsup')) + '</div><div class="chips">' +
+    [['tired','Tired'],['bored','Bored'],['avoiding','Avoiding something'],['chill','Just want to chill']].map(function(o){ return '<button class="chip" data-act="ci" data-step="whatsup" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  if (st === 'tired') return '<div class="q-text" style="font-size:21px">' + esc(fu('tired')) + '</div>' + byReason('tired').map(function(m){ return moveBtn(m, 'checkin_tired'); }).join('');
+  if (st === 'avoiding'){ var nf = nextFinal(); var txt = fill(CI.lead.avoiding || (CI.lead.avoiding = pick(FU.avoiding)), { nextFinal: nf ? nf.course : 'your next class' });
+    return '<div class="q-text" style="font-size:21px">' + esc(txt) + '</div><button class="btn primary full" style="margin-top:10px" data-act="ci-move" data-id="smallstep" data-src="checkin_avoiding">Start a 5 minute timer</button>'; }
+  if (st === 'bored') return '<div class="q-text" style="font-size:21px">' + esc(fu('bored')) + '</div>' + byReason('bored').map(function(m){ return moveBtn(m, 'checkin_bored'); }).join('');
+  if (st === 'chill'){ var mins = chillMinutes();
+    var line = fill(CI.lead.chill || (CI.lead.chill = pick(FU.chill)), { minutes:String(mins) });
+    var apps = app ? [app] : C.apps;
+    return '<div class="q-text" style="font-size:21px">' + esc(line) + '</div><div class="small muted">Passes shrink each time today: 15, 10, then 5.</div>' +
+      apps.map(function(a){ return '<button class="btn primary full" style="margin-top:10px" data-act="chill-pass" data-app="' + a.id + '" data-min="' + mins + '">Open ' + esc(a.name) + ' for ' + mins + ' min</button>'; }).join(''); }
+  if (st === 'done') return '<div class="q-text" style="font-size:20px">Logged. Good call.</div>';
+  return '';
+}
+function byReason(r){ return scoreMoves({ all:true }).filter(function(m){ return m.mv.reasons && m.mv.reasons[r]; }).slice(0, 3); }
+function moveObj(id){ var all = scoreMoves({ all:true }); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+  var mv = moveDef(id); return mv ? { id:id, mv:mv, title:mv.title, sub:mv.sub, nudge:mv.nudge } : null; }
+
+/* ---------- moves + capture ---------- */
+function renderMoves(){
+  var list = scoreMoves().slice(0, 6), late = isLate();
+  $('#movesTitle').textContent = late ? 'Better moves right now' : 'Better moves';
+  $('#moves').innerHTML = list.map(function(m, i){
+    return '<div class="card move' + (m.pinned ? ' pinned' : '') + '" style="--c:var(--' + m.mv.cat + ');animation-delay:' + (i * 40) + 'ms">' +
+      '<div class="icon">' + GLYPH[m.mv.cat] + '</div><div class="body"><div class="t">' + esc(m.title) + (m.pinned ? '<span class="badge">Finals</span>' : '') + '</div>' +
+      '<div class="s">' + esc(m.sub) + '</div>' + (m.why ? '<div class="why">' + esc(m.why) + '</div>' : '') + '<button class="x" data-act="dismiss" data-id="' + m.id + '">Not now</button></div>' +
+      '<button class="go" data-act="move" data-id="' + m.id + '">' + actLabel(m.mv.action) + '</button>' +
+      '</div>';
+  }).join('');
+}
+function actLabel(a){ return a.type === 'timer' ? a.minutes + ' min' : a.type === 'open' ? 'Open' : a.type === 'capture' ? 'Write' : 'Done'; }
+function renderCapture(){
+  $('#capture').innerHTML = '<div class="card" style="--c:var(--ideas)"><h2 style="font-size:17px">Quick capture</h2><div class="small muted">Business idea or book idea. One line.</div>' +
+    '<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="capInput" placeholder="Write it down before it\'s gone" enterkeyhint="done"></div>' +
+    '<div class="row"><button class="btn" data-act="cap" data-kind="book">Save as book idea</button><button class="btn primary" data-act="cap" data-kind="business">Save as business idea</button></div></div>';
+}
+
+/* ---------- scroll zone ---------- */
+var SHOW_ANYWAY = false;
+function renderZone(){
+  var late = isLate(), nf = nextFinal(), h = '<h2>Still want to scroll?</h2>';
+  if (late && !SHOW_ANYWAY){
+    h += '<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:20px;font-weight:700">It\'s ' + fmtTime(now()) + '.</div>' +
+      '<div class="muted" style="margin-top:4px">' + (nf ? 'Tomorrow-you has ' + esc(nf.course) + ' in ' + nf.days + (nf.days === 1 ? ' day.' : ' days.') : 'Tomorrow-you would like some sleep.') + '</div>' +
+      '<button class="btn" style="margin-top:14px" data-act="show-anyway">Show anyway</button></div>';
+  } else {
+    h += '<div class="section-sub">Each one asks a few things first.</div><div class="tiles">' + C.apps.map(function(a){
+      return '<button class="tile" data-act="unlock" data-app="' + a.id + '"><span class="ic">' + esc(a.letter) + '</span>' + esc(a.name) + '</button>'; }).join('') + '</div>';
+  }
+  $('#zone').innerHTML = h;
+}
+
+/* ---------- unlock layer ---------- */
+var U = null, holdTimer = null;
+var INTENTS = ['Check a message','Post something','Bored','Habit','Wind down','Something specific'];
+function tierFor(){ if (isLate()) return 4; var n = Math.max(opensToday(), passesToday() + 1); return n <= 1 ? 1 : n <= 3 ? 2 : 4; }
+function microFor(){
+  var nf = nextFinal(), more = moreOf(), list = ['idea', 'stat'];
+  if (nf) list.unshift('explain');
+  if (more.length) list.push('moreof');
+  var t = list[passesToday() % list.length];
+  return { type:t, ok:false, val:'' };
+}
+function openUnlock(appId){
+  var tier = tierFor();
+  U = { app:appId, tier:tier, intent:null, len:null, micro: tier >= 2 ? microFor() : null, holdOk: tier < 4, typedOk: tier < 4 };
+  log('unlock_started', appId, { tier:tier, visit:VISIT });
+  renderUnlock();
+}
+function unlockReady(){ return U.intent && U.len && (!U.micro || U.micro.ok) && U.holdOk && U.typedOk; }
+function renderUnlock(){
+  var app = appById(U.app), late = isLate(), opts = late ? [C.lateNight.passMax] : C.passOptions;
+  var n = Math.max(opensToday(), passesToday() + 1), ss = sessionsIn(today0());
+  var h = '<div class="sheet-back" data-act="unlock-close-bg"><div class="sheet" role="dialog" aria-label="Unlock">' +
+    '<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px">Open ' + esc(app.name) + '?</h2>' +
+    '<button class="btn" style="min-height:34px;padding:6px 12px" data-act="unlock-close">Never mind</button></div>' +
+    '<div class="small muted" style="margin-top:2px">' + (late ? 'Late-night mode: every step, 5 minute max.' : ordinal(n) + ' open today.') + '</div>';
+  h += step(!!U.intent, 'Why are you opening it?', '<div class="chips">' + INTENTS.map(function(x){ return '<button class="chip' + (U.intent === x ? ' on' : '') + '" data-act="u-intent" data-val="' + x + '">' + x + '</button>'; }).join('') + '</div>');
+  h += step(!!U.len, 'How long?', '<div class="chips">' + opts.map(function(m){ return '<button class="chip' + (U.len === m ? ' on' : '') + '" data-act="u-len" data-val="' + m + '" style="min-width:70px">' + m + ' min</button>'; }).join('') + '</div>');
+  if (U.micro) h += microHTML(ss, n);
+  if (U.tier >= 4){
+    h += step(U.holdOk, 'Press and hold for 10 seconds', '<svg class="ring" id="ring" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.15)" stroke-width="8"/>' +
+      '<circle id="ringFg" cx="60" cy="60" r="50" fill="none" stroke="' + (U.holdOk ? 'var(--read)' : '#fff') + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="' + (U.holdOk ? 0 : 314.16) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="66" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700" id="ringTxt">' + (U.holdOk ? 'Done' : 'Hold') + '</text></svg>');
+    h += step(U.typedOk, 'Type "yes, scroll"', '<input type="text" id="typeYes" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yes, scroll">');
+  }
+  h += '<button class="btn primary full" style="margin-top:14px" data-act="u-go"' + (unlockReady() ? '' : ' disabled') + '>Open ' + esc(app.name) + (U.len ? ' for ' + U.len + ' min' : '') + '</button></div></div>';
+  $('#sheetRoot').innerHTML = h;
+  bindRing();
+  var ty = $('#typeYes'); if (ty) ty.addEventListener('input', function(){ U.typedOk = ty.value.trim().toLowerCase() === 'yes, scroll'; ty.closest('.step').classList.toggle('done', U.typedOk); refreshGo(); });
+  var mt = $('#microText'); if (mt) mt.addEventListener('input', function(){ U.micro.val = mt.value; U.micro.ok = mt.value.trim().length >= (U.micro.type === 'explain' ? 15 : 3); mt.closest('.step').classList.toggle('done', U.micro.ok); refreshGo(); });
+  function step(done, title, body){ return '<div class="step' + (done ? ' done' : '') + '"><h4>' + title + '</h4>' + body + '</div>'; }
+}
+function refreshGo(){ var b = $('[data-act="u-go"]'); if (b){ if (unlockReady()) b.removeAttribute('disabled'); else b.setAttribute('disabled', ''); } }
+function microHTML(ss, n){
+  var m = U.micro, nf = nextFinal(), body = '', title = '';
+  if (m.type === 'explain'){ title = 'Name one thing from ' + esc(nf.course) + ' you\'d struggle to explain'; body = '<textarea id="microText" placeholder="At least 15 characters">' + esc(m.val) + '</textarea>'; }
+  if (m.type === 'idea'){ title = 'One business idea, one line'; body = '<input type="text" id="microText" value="' + esc(m.val) + '" placeholder="Anything counts">'; }
+  if (m.type === 'moreof'){ var want = moreOf()[0], mv = moveObj(moreMap()[want] || 'read') || scoreMoves()[0];
+    title = 'You said you wanted more ' + esc(want.toLowerCase()) + '. Do 5 minutes first?';
+    body = m.ok ? '<div class="small muted">Skipped.</div>' : '<div class="row"><button class="btn primary" data-act="u-moreof-do" data-id="' + mv.id + '">Do it</button><button class="btn" data-act="u-moreof-skip">Skip</button></div>'; }
+  if (m.type === 'stat'){ title = 'Stat check'; body = '<div style="font-size:20px;font-weight:700">' + ordinal(n) + ' open today, ~' + sumMin(ss) + ' min so far.</div>' +
+    (m.ok ? '' : '<button class="btn" style="margin-top:8px" data-act="u-stat-ok">I see it</button>'); }
+  return '<div class="step' + (m.ok ? ' done' : '') + '"><h4>' + title + '</h4>' + body + '</div>';
+}
+function bindRing(){
+  var ring = $('#ring'); if (!ring || U.holdOk) return;
+  var fg = $('#ringFg'), txt = $('#ringTxt'), start = 0;
+  function stop(){ cancelAnimationFrame(holdTimer); holdTimer = null; if (!U.holdOk){ fg.setAttribute('stroke-dashoffset', 314.16); txt.textContent = 'Hold'; } }
+  function tick(){
+    var p = clamp((Date.now() - start) / 10000, 0, 1);
+    fg.setAttribute('stroke-dashoffset', 314.16 * (1 - p)); txt.textContent = Math.ceil(10 - p * 10) + 's';
+    if (p >= 1){ U.holdOk = true; holdTimer = null; txt.textContent = 'Done'; fg.setAttribute('stroke', 'var(--read)'); refreshGo(); ring.closest('.step').classList.add('done'); if (navigator.vibrate) navigator.vibrate(30); return; }
+    holdTimer = requestAnimationFrame(tick);
+  }
+  ring.addEventListener('pointerdown', function(e){ e.preventDefault(); if (U.holdOk) return; try { ring.setPointerCapture(e.pointerId); } catch(_){} start = Date.now(); tick(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ ring.addEventListener(ev, stop); });
+  ring.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+}
+function closeUnlock(){ if (U && !passIssued) log('unlock_cancelled', U.app, { visit:VISIT }); U = null; $('#sheetRoot').innerHTML = ''; }
+function unlockGo(){
+  if (!unlockReady()) return;
+  if (U.micro && (U.micro.type === 'explain' || U.micro.type === 'idea') && U.micro.val.trim())
+    S.captures.push({ t:T(), text:U.micro.val.trim(), kind: U.micro.type === 'idea' ? 'business' : 'study gap' });
+  var app = U.app, len = U.len; S.events.push({ t:T(), type:'unlock_intent', app:app, data:{ intent:U.intent } });
+  for (var i = S.events.length - 1; i >= 0; i--) if (S.events[i].type === 'unlock_started'){ S.events[i].data.intent = U.intent; break; }
+  U = null; $('#sheetRoot').innerHTML = '';
+  issuePass(app, len, 'unlock');
+}
+
+/* ---------- Sunday recap ---------- */
+function recapBoundary(){
+  var d = new Date(T()); d.setHours(C.recapHour, 0, 0, 0);
+  while (d.getDay() !== C.recapDay || d.getTime() > T()) d = new Date(d.getTime() - DAY), d.setHours(C.recapHour, 0, 0, 0);
+  return d.getTime();
+}
+function recapDue(){
+  var b = recapBoundary(), wk = dayKey(b);
+  if (S.lastRecapWeek === wk) return false;
+  return S.events.some(function(e){ return e.t < b && e.t >= b - 7 * DAY; });
+}
+function weekStats(a, b){
+  var ss = sessionsIn(a, b), rs = redirectStats(a, b), ev = S.events.filter(function(e){ return e.t >= a && e.t < b; });
+  var opens = ev.filter(function(e){ return e.type === 'redirect_shown'; });
+  var lateOpens = opens.filter(function(e){ return isLate(new Date(e.t)); }).length;
+  function top(arr){ var m = {}; arr.forEach(function(x){ if (x) m[x] = (m[x] || 0) + 1; }); var k = Object.keys(m).sort(function(x, y){ return m[y] - m[x]; }); return k.length ? { k:k[0], n:m[k[0]], all:m } : null; }
+  var tags = top(ss.map(function(s){ return s.tag !== 'skipped' ? s.tag : null; }));
+  var reasons = top(ev.filter(function(e){ return (e.type === 'checkin_answer' && e.data.step === 'whatsup') || e.type === 'unlock_intent'; }).map(function(e){ var r = String(e.data.value || e.data.intent || '').toLowerCase(); return REASON_LABEL[REASON_MAP[r]] || cap(r); }));
+  var moves = top(ev.filter(function(e){ return e.type === 'move_chosen'; }).map(function(e){ return e.data.move; }));
+  var qs = S.questionsShown.filter(function(q){ return q.t >= a && q.t < b; });
+  var qm = {}; qs.forEach(function(q){ var k = q.source === 'ai' ? 'ai' : q.id; qm[k] = qm[k] || { n:0, r:0, text:q.source === 'ai' ? 'On-device questions' : q.text }; qm[k].n++; if (q.redirected) qm[k].r++; });
+  var bestQ = Object.keys(qm).filter(function(k){ return qm[k].n >= 1; }).sort(function(x, y){ return (qm[y].r / qm[y].n) - (qm[x].r / qm[x].n) || qm[y].n - qm[x].n; })[0];
+  var hours = new Array(24).fill(0); opens.forEach(function(e){ hours[new Date(e.t).getHours()]++; });
+  return { min:sumMin(ss), reels:sumReels(ss), sessions:ss.length, opens:opens.length, lateOpens:lateOpens, rs:rs, tags:tags, reasons:reasons, moves:moves,
+    bestQ: bestQ ? qm[bestQ] : null, qm:qm, hours:hours, unlocks:ev.filter(function(e){ return e.type === 'unlock_passed'; }).length,
+    abandons:ev.filter(function(e){ return e.type === 'abandoned'; }).length, ev:ev, qs:qs };
+}
+function moveName(id){ var m = moveDef(id); return m ? m.title : id; }
+function openRecap(){
+  var b = recapBoundary(), w = weekStats(b - 7 * DAY, b), p = weekStats(b - 14 * DAY, b - 7 * DAY);
+  var diff = w.min - p.min, arrow = p.min ? (diff > 0 ? '↑ ' : diff < 0 ? '↓ ' : '') + Math.abs(pct(diff, p.min)) + '% vs last week' : 'First full week';
+  var lateShare = pct(w.lateOpens, w.opens), take, sugg;
+  if (lateShare >= 30){ take = 'Late-night opens were ' + lateShare + '% of your week.'; sugg = 'Try reading at 11:30.'; }
+  else if (p.min && diff > p.min * .2){ take = 'Scroll time went up ' + pct(diff, p.min) + '% from last week.'; sugg = 'Do one study block before the first open each day.'; }
+  else if (w.rs.rate >= 50){ take = 'The Hub won ' + w.rs.rate + '% of the time. That\'s working.'; sugg = 'Keep the same setup and add one more reading session.'; }
+  else if (w.reasons && /bored/i.test(w.reasons.k)){ take = 'Boredom started most of your scrolls.'; var bm = byReason('bored')[0]; sugg = bm ? 'Line up ' + bm.title.toLowerCase() + ' for those moments.' : 'Pick one thing to do when boredom hits.'; }
+  else { take = 'You scrolled ~' + w.min + ' minutes this week.'; sugg = 'Pick one better move to do first, every day this week.'; }
+  log('recap_viewed', null, { week:dayKey(b) });
+  S.lastRecapWeek = dayKey(b); save();
+  function row(l, v){ return '<li><span class="muted">' + l + '</span><b>' + esc(v) + '</b></li>'; }
+  $('#sheetRoot').innerHTML = '<div class="sheet-back"><div class="sheet full" role="dialog" aria-label="Weekly recap">' +
+    '<div class="small muted">Your week, ' + new Date(b - 7 * DAY).toLocaleDateString(undefined, { month:'short', day:'numeric' }) + ' to ' + new Date(b - DAY).toLocaleDateString(undefined, { month:'short', day:'numeric' }) + '</div>' +
+    '<h1 class="title">Sunday recap</h1>' +
+    '<div class="card"><div class="kv"><div><b>~' + w.min + '</b><span>est. minutes (' + arrow + ')</span></div><div><b>' + w.opens + '</b><span>total opens</span></div>' +
+    '<div><b>' + w.rs.rate + '%</b><span>Hub won</span></div><div><b>' + w.lateOpens + '</b><span>late-night opens</span></div></div></div>' +
+    '<div class="card"><ul class="list">' + row('Top content', w.tags ? cap(w.tags.k) : 'Not logged') + row('Top scroll reason', w.reasons ? cap(w.reasons.k) : 'Not logged') +
+    row('Move you picked most', w.moves ? moveName(w.moves.k) : 'None yet') + row('Question that worked best', w.bestQ ? w.bestQ.text : 'Not enough data') + '</ul></div>' +
+    '<div class="card"><h2 style="font-size:19px">' + esc(take) + '</h2><div class="muted">' + esc(sugg) + '</div></div>' +
+    '<div class="row"><button class="btn" data-act="recap-close">Close</button><button class="btn primary" data-act="recap-goal">Set this week\'s goal</button></div></div></div>';
+}
+
+/* ---------- insights ---------- */
+var IN_RANGE = 'today';
+function renderInsights(){
+  var t = T(), a = IN_RANGE === 'today' ? today0() : today0() - 6 * DAY, w = weekStats(a, t + 1);
+  var perApp = C.apps.map(function(ap){ return { ap:ap, n:w.ev.filter(function(e){ return e.type === 'redirect_shown' && e.app === ap.id; }).length }; });
+  var maxH = Math.max.apply(null, w.hours.concat([1]));
+  var chose = {}; w.ev.filter(function(e){ return e.type === 'move_chosen'; }).forEach(function(e){ chose[e.data.move] = (chose[e.data.move] || 0) + 1; });
+  function bars(obj, label, color){ var ks = Object.keys(obj || {}).sort(function(x, y){ return obj[y] - obj[x]; }); var mx = ks.length ? obj[ks[0]] : 1;
+    return ks.length ? '<ul class="list">' + ks.map(function(k){ return '<li style="display:block"><div style="display:flex;justify-content:space-between"><span>' + esc(label(k)) + '</span><b>' + obj[k] + '</b></div><div class="hbar" style="--c:' + color + '"><i style="width:' + (obj[k] / mx * 100) + '%"></i></div></li>'; }).join('') + '</ul>' : '<div class="small muted">Nothing yet.</div>'; }
+  // question effectiveness (all time, min 2 shows)
+  var all = qStats(), bankIds = Object.keys(all).filter(function(k){ return k !== 'ai' && all[k].n >= 2; })
+    .sort(function(x, y){ return all[y].r / all[y].n - all[x].r / all[x].n || all[y].n - all[x].n; }).slice(0, 3);
+  var src = { ai:{ n:0, r:0 }, bank:{ n:0, r:0 } }; S.questionsShown.forEach(function(q){ var s = src[q.source === 'ai' ? 'ai' : 'bank']; s.n++; if (q.redirected) s.r++; });
+  var h = '<h1 class="title" style="margin-top:8px">Insights</h1><div class="seg"><button data-act="range" data-val="today" class="' + (IN_RANGE === 'today' ? 'on' : '') + '">Today</button><button data-act="range" data-val="week" class="' + (IN_RANGE === 'week' ? 'on' : '') + '">Last 7 days</button></div>';
+  h += '<div class="card"><div class="kv"><div><b>' + w.opens + '</b><span>opens</span></div><div><b>' + w.sessions + '</b><span>sessions</span></div>' +
+    '<div><b>~' + w.min + '</b><span>est. minutes</span></div><div><b>~' + w.reels + '</b><span>est. reels</span></div>' +
+    '<div><b>' + (w.rs.visits ? w.rs.rate + '%' : '0%') + '</b><span>redirect rate (' + w.rs.won + ' of ' + w.rs.visits + ')</span></div><div><b>' + w.unlocks + ' / ' + w.abandons + '</b><span>unlocks / walked away</span></div></div></div>';
+  h += '<div class="card"><h2 style="font-size:17px">What the data says</h2>' + sentences(w).map(function(s){ return '<p style="margin:8px 0">' + esc(s) + '</p>'; }).join('') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">Opens by hour</h2><div class="bars">' + w.hours.map(function(n, i){ return '<i title="' + fmtHour(i) + ': ' + n + '" style="height:' + (n / maxH * 100) + '%;' + (n ? '' : 'opacity:.25') + '"></i>'; }).join('') +
+    '</div><div class="bars-x"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div></div>';
+  h += '<div class="card"><h2 style="font-size:17px">Opens per app</h2>' + bars(perApp.reduce(function(o, x){ if (x.n) o[x.ap.id] = x.n; return o; }, {}), function(k){ return appById(k).name; }, 'var(--social)') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">What you chose instead</h2>' + bars(chose, moveName, 'var(--read)') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">What you scrolled</h2>' + bars(w.tags && w.tags.all, cap, 'var(--create)') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">Why you scrolled</h2>' + bars(w.reasons && w.reasons.all, cap, 'var(--sleep)') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">Questions that work</h2>' + (bankIds.length ? '<ul class="list">' + bankIds.map(function(k){ return '<li><span>' + esc(all[k].text) + '</span><b>' + pct(all[k].r, all[k].n) + '%</b></li>'; }).join('') + '</ul>' : '<div class="small muted">Needs a few more check-ins.</div>') +
+    '<div class="kv" style="margin-top:10px"><div><b>' + (src.ai.n ? pct(src.ai.r, src.ai.n) + '%' : 'n/a') + '</b><span>on-device redirect rate (' + src.ai.n + ')</span></div><div><b>' + (src.bank.n ? pct(src.bank.r, src.bank.n) + '%' : 'n/a') + '</b><span>bank redirect rate (' + src.bank.n + ')</span></div></div></div>';
+  h += '<div class="card"><h2 style="font-size:17px">Captures</h2>' + (S.captures.length ? '<ul class="list">' + S.captures.slice().reverse().slice(0, 50).map(function(c){ return '<li><span>' + esc(c.text) + '<br><span class="tiny">' + esc(cap(c.kind)) + ' · ' + new Date(c.t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) + '</span></span></li>'; }).join('') + '</ul>' : '<div class="small muted">Ideas you save show up here.</div>') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">Your data</h2><div class="small muted">It lives only in Safari on this phone. ' + (S.personal ? 'Personal settings loaded. ' : '') + '' + (S.lastExport ? 'Last backup: ' + new Date(S.lastExport).toLocaleDateString() + '.' : 'No backup yet.') + '</div>' +
+    '<div class="row"><button class="btn" data-act="import">Import file</button><button class="btn primary" data-act="export">Export JSON</button></div></div>';
+  $('#insightsView').innerHTML = h;
+}
+function sentences(w){
+  var out = [];
+  if (w.opens >= 3){
+    var best = 0, bi = 0; for (var i = 0; i < 24; i++){ var s = w.hours[i] + w.hours[(i + 1) % 24] + w.hours[(i + 2) % 24]; if (s > best){ best = s; bi = i; } }
+    var r = w.reasons ? ', mostly when ' + w.reasons.k.toLowerCase() : '';
+    out.push('Most opens happen ' + fmtHour(bi) + ' to ' + fmtHour(bi + 2) + r + '.');
+  }
+  var picks = w.ev.filter(function(e){ return e.type === 'move_chosen'; });
+  if (picks.length){
+    var by = {}; picks.forEach(function(e){ var k = e.data.move; by[k] = by[k] || { n:0, won:0 }; by[k].n++;
+      var lostAfter = S.events.some(function(u){ return u.type === 'unlock_passed' && u.t > e.t && u.t - e.t < 30 * MIN; }); if (!lostAfter) by[k].won++; });
+    var k = Object.keys(by).sort(function(x, y){ return by[y].n - by[x].n; })[0];
+    out.push(moveName(k) + ' won ' + by[k].won + ' of the ' + by[k].n + (by[k].n === 1 ? ' time' : ' times') + ' you picked it.');
+  }
+  if (w.opens && w.lateOpens / w.opens >= .25) out.push(pct(w.lateOpens, w.opens) + '% of opens were late at night.');
+  else if (w.rs.visits) out.push('The Hub won ' + w.rs.won + ' of ' + w.rs.visits + ' redirects.');
+  if (!out.length) out.push('Not much data yet. Check back after a few days.');
+  return out.slice(0, 3);
+}
+
+/* ---------- export / import ---------- */
+function exportData(){
+  var json = JSON.stringify(Object.assign({}, S, { exportedAt:new Date(T()).toISOString() }));
+  var name = 'hub-backup-' + dayKey(T()) + '.json';
+  var file; try { file = new File([json], name, { type:'application/json' }); } catch(e){ file = null; }
+  function done(){ S.lastExport = T(); log('export', null, {}); renderAll(); toast('Backed up.'); }
+  if (file && navigator.canShare && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file], title:'Hub backup' }).then(done).catch(function(e){ if (e && e.name !== 'AbortError') download(); });
+    return;
+  }
+  download();
+  function download(){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type:'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); done(); }
+}
+$('#importFile').addEventListener('change', function(){
+  var f = this.files[0]; if (!f) return;
+  f.text().then(function(txt){
+    var o = JSON.parse(txt);
+    if (o && o.hubPersonal){
+      S.personal = o; delete S.personal.hubPersonal;
+      if (o.book && !S.questionnaire.length) S.book = { title:o.book.title, page:o.book.page };
+      save(); applyPersonal(); renderAll(); toast('Personal settings loaded.'); return;
+    }
+    if (!o || !Array.isArray(o.events) || !Array.isArray(o.sessions)) throw new Error('bad');
+    if (!confirm('Replace the data on this phone with this backup?')) return;
+    var s = fresh(); for (var k in o) if (k !== 'exportedAt') s[k] = o[k]; S = s; save(); applyPersonal(); renderAll(); toast('Restored.');
+  }).catch(function(){ toast('That file is not a Hub backup.'); });
+  this.value = '';
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.dataset.act, v = el.dataset.val;
+  switch (act){
+    case 'tab': document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b === el); });
+      var ins = el.dataset.tab === 'insights'; $('#hubView').hidden = ins; $('#insightsView').hidden = !ins; if (ins) renderInsights(); window.scrollTo(0, 0); onScroll(); break;
+    case 'range': IN_RANGE = v; renderInsights(); break;
+    case 'move': runMove(el.dataset.id, 'card'); break;
+    case 'dismiss': dismissMove(el.dataset.id); break;
+    case 'cap': var inp = $('#capInput'), txt = inp.value.trim(); if (!txt){ inp.focus(); return; }
+      S.captures.push({ t:T(), text:txt, kind:el.dataset.kind }); log('capture', null, { kind:el.dataset.kind }); inp.value = ''; toast('Saved to Insights.'); break;
+    case 'show-anyway': SHOW_ANYWAY = true; renderZone(); break;
+    case 'unlock': openUnlock(el.dataset.app); break;
+    case 'unlock-close': closeUnlock(); break;
+    case 'unlock-close-bg': if (e.target === el) closeUnlock(); break;
+    case 'u-intent': U.intent = v; renderUnlock(); break;
+    case 'u-len': U.len = +v; renderUnlock(); break;
+    case 'u-stat-ok': U.micro.ok = true; renderUnlock(); break;
+    case 'u-moreof-skip': U.micro.ok = true; renderUnlock(); break;
+    case 'u-moreof-do': var id = el.dataset.id; U = null; $('#sheetRoot').innerHTML = ''; runMove(id, 'unlock_moreof'); break;
+    case 'u-go': unlockGo(); break;
+    case 'tag': var s = untaggedSession(); if (s){ s.tag = v; var ri = $('#reelsInput'); if (ri && +ri.value !== Math.round(s.reelsEst)){ s.reelsEst = +ri.value || 0; s.reelsEdited = true; } save(); log('session_tag', s.app, { tag:v }); } renderCheckin(); renderMoves(); break;
+    case 'ci':
+      ciAnswer(el.dataset.step, v);
+      if (el.dataset.step === 'q') CI.step = v === 'yeah' ? 'yes' : 'nudge';
+      else if (el.dataset.step === 'nudge') CI.step = 'whatsup';
+      else if (el.dataset.step === 'whatsup') CI.step = v;
+      renderCheckin(); renderMoves(); break;
+    case 'ci-move': ciAnswer('move', el.dataset.id); CI && (CI.step = 'done'); runMove(el.dataset.id, el.dataset.src); break;
+    case 'chill-pass': ciAnswer('chill_pass', el.dataset.min); issuePass(el.dataset.app, +el.dataset.min, 'chill'); CI.step = 'done'; renderCheckin(); break;
+    case 'qn-chip': qnSync(); var arr = QN[el.dataset.key], i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); renderPinned(); break;
+    case 'qn-rate': qnSync(); QN.rating = +v; renderPinned(); break;
+    case 'qn-open': QN_OPEN = true; renderPinned(); break;
+    case 'qn-later': QN_LATER = true; QN_OPEN = false; QN_FORCE = false; renderPinned(); break;
+    case 'qn-save': qnSync();
+      var ans = { goal:QN.goal.trim(), moreOf:QN.moreOf, pulls:QN.pulls, book:(QN.book || '').trim(), page:+QN.page || 0, rating:QN.rating, stop:QN.stop.trim() };
+      S.questionnaire.push({ t:T(), answers:ans });
+      if (ans.book) S.book.title = ans.book; if (ans.page) S.book.page = ans.page;
+      QN = null; QN_FORCE = false; QN_OPEN = false; save(); log('questionnaire', null, {}); toast('Saved. Moves updated.'); renderAll(); break;
+    case 'recap-close': $('#sheetRoot').innerHTML = ''; break;
+    case 'recap-goal': $('#sheetRoot').innerHTML = ''; QN_FORCE = true; QN_OPEN = true; renderPinned(); setTimeout(function(){ var g = $('#qnGoal'); if (g){ g.scrollIntoView({ block:'center' }); g.focus(); } }, 50); break;
+    case 'export': exportData(); break;
+    case 'import': $('#importFile').click(); break;
+  }
+});
+$('#capture') && document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.id === 'capInput'){ var b = $('[data-act="cap"][data-kind="business"]'); b && b.click(); } });
+
+/* ---------- scroll-linked drain ---------- */
+var raf = 0;
+function onScroll(){
+  if (raf) return;
+  raf = requestAnimationFrame(function(){
+    raf = 0;
+    if (!$('#hubView').hidden){
+      var mv = $('#moves'), zone = $('#zone'), y = window.scrollY + window.innerHeight * .55;
+      var a = mv.offsetTop + mv.offsetHeight * .4, b = zone.offsetTop + 40;
+      document.documentElement.style.setProperty('--drain', clamp((y - a) / Math.max(1, b - a), 0, 1).toFixed(3));
+    } else document.documentElement.style.setProperty('--drain', '.35');
+  });
+}
+window.addEventListener('scroll', onScroll, { passive:true });
+window.addEventListener('resize', onScroll);
+
+/* ---------- debug ---------- */
+function renderDebug(){
+  if (!DEBUG) return;
+  var d = dbgClock(), cur = new Date(T());
+  var local = cur.getFullYear() + '-' + pad(cur.getMonth() + 1) + '-' + pad(cur.getDate()) + 'T' + pad(cur.getHours()) + ':' + pad(cur.getMinutes());
+  $('#dbgRoot').innerHTML = '<div class="dbg"><div class="panel" id="dbgPanel" ' + (sessionStorage.getItem('dbgOpen') ? '' : 'hidden') + '>' +
+    '<b>Debug clock</b> ' + (d ? '(fake)' : '(real)') + '<input type="datetime-local" id="dbgTime" value="' + local + '" style="margin:6px 0">' +
+    '<button class="btn" data-dbg="set">Set clock</button><button class="btn" data-dbg="late">Tonight 00:30</button><button class="btn" data-dbg="sunday">Next Sunday 9:00</button>' +
+    '<button class="btn" data-dbg="plus3">+3 days</button><button class="btn" data-dbg="plus15">+15 days</button><button class="btn" data-dbg="real">Real clock</button>' +
+    '<button class="btn" data-dbg="checkin">Simulate check-in (bank)</button><button class="btn" data-dbg="checkinai">Simulate check-in (on-device q)</button>' +
+    '<button class="btn" data-dbg="seed">Seed 10 days of fake data</button><button class="btn" data-dbg="dry">Dry run links: ' + (localStorage.getItem('hub.dryRun') === '1' ? 'on' : 'off') + '</button>' +
+    '<button class="btn" data-dbg="reset" style="color:#ff6961">Reset all data</button></div>' +
+    '<button class="btn" data-dbg="toggle" style="min-height:34px;padding:6px 12px">Debug</button></div>';
+}
+function setClock(ms){ localStorage.setItem(DKEY, JSON.stringify({ fake:ms, real:Date.now() })); location.reload(); }
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-dbg]'); if (!b) return;
+  var k = b.dataset.dbg, t = T(), d;
+  if (k === 'toggle'){ if (sessionStorage.getItem('dbgOpen')) sessionStorage.removeItem('dbgOpen'); else sessionStorage.setItem('dbgOpen', '1'); renderDebug(); }
+  if (k === 'set'){ var v = $('#dbgTime').value; if (v) setClock(new Date(v).getTime()); }
+  if (k === 'late'){ d = new Date(t); if (d.getHours() >= 6) d = new Date(t + DAY); d.setHours(0, 30, 0, 0); setClock(d.getTime()); }
+  if (k === 'sunday'){ d = new Date(t + DAY); while (d.getDay() !== 0) d = new Date(d.getTime() + DAY); d.setHours(9, 0, 0, 0); setClock(d.getTime()); }
+  if (k === 'plus3') setClock(t + 3 * DAY);
+  if (k === 'plus15') setClock(t + 15 * DAY);
+  if (k === 'real'){ localStorage.removeItem(DKEY); location.reload(); }
+  if (k === 'checkin') location.href = location.pathname + '?debug=1&from=instagram&checkin=1';
+  if (k === 'checkinai') location.href = location.pathname + '?debug=1&from=instagram&checkin=1&q=' + encodeURIComponent('Is ' + C.moves[0].title.toLowerCase() + ' a better call right now?');
+  if (k === 'dry'){ localStorage.setItem('hub.dryRun', localStorage.getItem('hub.dryRun') === '1' ? '0' : '1'); renderDebug(); }
+  if (k === 'reset'){ if (confirm('Erase all Hub data on this phone?')){ localStorage.removeItem(KEY); location.reload(); } }
+  if (k === 'seed'){ seed(); location.reload(); }
+});
+function seed(){
+  var t = T(), tags = ['sports','music','friends','memes','news','other'], reasons = ['tired','bored','avoiding','chill'], ids = C.moves.map(function(m){ return m.id; });
+  for (var day = 10; day >= 1; day--){
+    var n = 3 + Math.floor(Math.random() * 6);
+    for (var i = 0; i < n; i++){
+      var hr = pick([9, 12, 14, 16, 19, 21, 22, 23, 0, 1]), ts = dayStart(t - day * DAY) + hr * HOUR + Math.floor(Math.random() * 50) * MIN;
+      var app = pick(C.apps).id, visit = 'v' + ts;
+      S.events.push({ t:ts, type:'redirect_shown', app:app, data:{ visit:visit } });
+      var qid = pick(QB).id; var q = { t:ts + 1000, id:Math.random() < .3 ? 'ai' : qid, source:'bank', text:'', redirected:false, visit:visit };
+      if (q.id === 'ai'){ q.source = 'ai'; q.text = 'Sample on-device question?'; } else q.text = cap(fill(QB.filter(function(x){ return x.id === qid; })[0].text, slots()) || 'Sample question?');
+      S.questionsShown.push(q);
+      S.events.push({ t:ts + 2000, type:'checkin_answer', app:app, data:{ step:'whatsup', value:pick(reasons), qid:q.id } });
+      if (Math.random() < .55){
+        var m = pick([5, 10, 15]);
+        S.events.push({ t:ts + 5000, type:'unlock_passed', app:app, data:{ minutes:m, visit:visit } });
+        S.sessions.push({ app:app, start:ts + 5000, passMin:m, tag:pick(tags), reelsEst:m * appById(app).reelsPerMin, lateNight:isLate(new Date(ts)) });
+      } else {
+        q.redirected = true;
+        if (Math.random() < .6) S.events.push({ t:ts + 4000, type:'move_chosen', app:app, data:{ move:pick(ids), visit:visit } });
+        S.events.push({ t:ts + 6000, type:'abandoned', app:app, data:{ visit:visit } });
+      }
+    }
+  }
+  S.events.sort(function(a, b){ return a.t - b.t; }); S.questionsShown.sort(function(a, b){ return a.t - b.t; }); S.sessions.sort(function(a, b){ return a.start - b.start; });
+  save();
+}
+
+/* ---------- boot ---------- */
+function renderAll(){
+  document.body.classList.toggle('late', isLate());
+  renderHero(); renderToday(); renderPinned(); renderCheckin(); renderMoves(); renderCapture(); renderZone(); renderDebug();
+  if (!$('#insightsView').hidden) renderInsights();
+  onScroll();
+}
+setBackground();
+startCheckin();
+renderAll();
+if (recapDue()) openRecap();
+setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
+window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank };
+})();
+</script>
+</body>
+</html>
