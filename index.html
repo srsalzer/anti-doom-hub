@@ -527,7 +527,8 @@ function backupDue(){
 }
 function renderPinned(){
   var h = '';
-  if (!S.personal) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Load your personal settings</b><div class="small muted">Pick your private settings file from Files. It stays on this phone.</div></div><button class="btn primary" data-act="import">Load</button></div>';
+  if (!S.personal) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Load your personal settings</b><div class="small muted">Pick your private settings file, or paste it. It stays on this phone.</div></div><button class="btn primary" data-act="import">Load file</button></div>' +
+    '<div class="card" id="pasteCard"><b>Or paste your settings</b><textarea id="pasteBox" placeholder="Paste the settings text here" style="margin-top:8px"></textarea><button class="btn primary full" style="margin-top:8px" data-act="paste-load">Load pasted settings</button></div>';
   if (backupDue()){
     h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Back up your Hub data.</b><div class="small muted">' +
       (S.lastExport ? 'Last backup was ' + daysBetween(S.lastExport, T()) + ' days ago.' : 'Safari can clear site data, and this is the only copy.') +
@@ -846,19 +847,22 @@ function exportData(){
   download();
   function download(){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type:'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); done(); }
 }
-$('#importFile').addEventListener('change', function(){
-  var f = this.files[0]; if (!f) return;
-  f.text().then(function(txt){
-    var o = JSON.parse(txt);
+function importText(txt){
+  return Promise.resolve(txt).then(function(txt){
+    var o = JSON.parse(String(txt).trim());
     if (o && o.hubPersonal){
       S.personal = o; delete S.personal.hubPersonal;
       if (o.book && !S.questionnaire.length) S.book = { title:o.book.title, page:o.book.page };
       save(); applyPersonal(); renderAll(); toast('Personal settings loaded.'); return;
     }
     if (!o || !Array.isArray(o.events) || !Array.isArray(o.sessions)) throw new Error('bad');
-    if (!confirm('Replace the data on this phone with this backup?')) return;
+    if (S.events.length && !confirm('Replace the data on this phone with this backup?')) return;
     var s = fresh(); for (var k in o) if (k !== 'exportedAt') s[k] = o[k]; S = s; save(); applyPersonal(); renderAll(); toast('Restored.');
-  }).catch(function(){ toast('That file is not a Hub backup.'); });
+  }).catch(function(){ toast('That isn\'t a Hub settings or backup file.'); });
+}
+$('#importFile').addEventListener('change', function(){
+  var f = this.files[0]; if (!f) return;
+  f.text().then(importText);
   this.value = '';
 });
 
@@ -906,6 +910,7 @@ document.addEventListener('click', function(e){
     case 'recap-goal': $('#sheetRoot').innerHTML = ''; QN_FORCE = true; QN_OPEN = true; renderPinned(); setTimeout(function(){ var g = $('#qnGoal'); if (g){ g.scrollIntoView({ block:'center' }); g.focus(); } }, 50); break;
     case 'export': exportData(); break;
     case 'import': $('#importFile').click(); break;
+    case 'paste-load': var pb = $('#pasteBox'); if (pb && pb.value.trim()) importText(pb.value); else toast('Paste the settings text first.'); break;
   }
 });
 $('#capture') && document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.id === 'capInput'){ var b = $('[data-act="cap"][data-kind="business"]'); b && b.click(); } });
