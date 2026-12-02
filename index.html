@@ -233,7 +233,7 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
   <h2 class="section-title" id="movesTitle">Better moves</h2>
   <div id="moves"></div>
   <div id="capture"></div>
-  <p class="limits">Phase 1 can't force-close an app or count reels. Reels are estimated from time (about 3 a minute on Reels and TikTok). Real kick-out and real tracking come in Phase 2.</p>
+  <p class="limits">Phase 1 can't force-close an app or count reels. Reels are estimated from time (about 3 a minute on Reels). Real kick-out and real tracking come in Phase 2.</p>
   <section class="zone" id="zone"></section>
   <p class="tiny" id="credit" style="margin:30px 6px 0"></p>
 </div>
@@ -309,11 +309,23 @@ function load(){
 }
 var S = load();
 if (!S.firstSeen) S.firstSeen = T();
+// TikTok and X used to be default covered apps. Installs that saved the old list
+// (or loaded it from an old offline copy of config.js) drop them once, on their own.
+var RETIRED_APPS = ['tiktok', 'x'];
+function notRetired(a){ return a && RETIRED_APPS.indexOf(a.id) < 0; }
+S.migrated = S.migrated || {};
+if (!S.migrated.dropTikTokX){
+  if (Array.isArray(S.apps)) S.apps = S.apps.filter(notRetired);
+  if (S.personal && Array.isArray(S.personal.apps)) S.personal.apps = S.personal.apps.filter(notRetired);
+  S.migrated.dropTikTokX = T();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
 // Personal settings live only on this phone (loaded from a private file), never in the public repo.
 function applyPersonal(){
   var P = S.personal || {};
   C = JSON.parse(BASE);
   ['name','finals','finalsEnd','moves','moreOf','apps','lateNight','passMinutes','passOptions','chillPasses'].forEach(function(k){ if (P[k] !== undefined) C[k] = P[k]; });
+  if (!Array.isArray(S.apps)) C.apps = (C.apps || []).filter(notRetired);
   QB = (window.HUB_QUESTIONS || []).concat(P.questions || []);
   // Built-in moves marked core stay available even when personal settings bring their own list.
   JSON.parse(BASE).moves.forEach(function(m){ if (m.core && !C.moves.some(function(x){ return x.id === m.id; })) C.moves.push(m); });
@@ -540,8 +552,13 @@ function go(url){
   if (DEBUG) toast('Would open: ' + decodeURIComponent(url).slice(0, 90));
   window.__lastNav = url;
   if (DEBUG && localStorage.getItem('hub.dryRun') === '1') return;
-  setTimeout(function(){ location.href = url; }, DEBUG ? 600 : 0);
+  // Navigate right away (still inside the tap) so universal links like claude.ai open the app.
+  if (DEBUG) setTimeout(function(){ location.href = url; }, 600); else location.href = url;
 }
+// Apps that open with a plain link, so Safari doesn't ask "Open in Shortcuts?".
+// claude.ai is a universal link to the Claude app; sms: opens Messages. Anything else goes through Hub Open.
+var OPEN_LINKS = { claude:'https://claude.ai/', messages:'sms:' };
+function openLink(a){ return a.url || OPEN_LINKS[String(a.app || '').toLowerCase()] || shortcut('Hub Open', a.app); }
 function passCap(min){ return isLate() ? Math.min(min, C.lateNight.passMax) : min; }
 function issuePass(appId, minutes, via){
   var app = appById(appId); minutes = passCap(minutes);
@@ -558,7 +575,7 @@ function runMove(id, source){
   log('move_chosen', FROM, { move:id, source:source || 'card', visit:VISIT });
   visitWon = true; markVisit(true);
   var a = mv.action;
-  if (a.type === 'open') go(shortcut('Hub Open', a.app));
+  if (a.type === 'open') go(openLink(a));
   else if (a.type === 'timer') go(shortcut('Hub Timer', a.minutes + '|' + a.label));
   else if (a.type === 'breathe'){ openBreathe(a.seconds || 64); return; }
   else if (a.type === 'picker'){ openPicker(); return; }
@@ -1166,7 +1183,7 @@ function mergeIn(o){
   for (var id in (o.moves || {})){ var a = S.moves[id] = S.moves[id] || {}, b = o.moves[id]; if ((b.lastDone || 0) > (a.lastDone || 0)) a.lastDone = b.lastDone; }
   var op = (o.picks && o.picks.saved) || []; op.forEach(function(x){ if (!isSaved(x.id)){ S.picks.saved.push(x); added++; } });
   if (!S.personal && o.personal) S.personal = o.personal;
-  if (Array.isArray(o.apps)){ ensureAppStore(); o.apps.forEach(function(x){ if (x && x.id && !storedApp(x.id)){ S.apps.push(x); added++; } }); }
+  if (Array.isArray(o.apps)){ ensureAppStore(); o.apps.forEach(function(x){ if (x && x.id && notRetired(x) && !storedApp(x.id)){ S.apps.push(x); added++; } }); }
   if (o.firstSeen && (!S.firstSeen || o.firstSeen < S.firstSeen)) S.firstSeen = o.firstSeen;
   if ((o.lastExport || 0) > (S.lastExport || 0)) S.lastExport = o.lastExport;
   S.streakBest = Math.max(S.streakBest || 0, o.streakBest || 0);
@@ -1354,7 +1371,7 @@ if (RAWPICK){ var aip = parseAIPick(RAWPICK); if (aip) openAIPick(aip); else toa
 else if (recapDue()) openRecap();
 if (AUTO_ADDED && FROM) toast((AUTO_ADDED === 'new' ? 'Added ' : 'Brought back ') + appById(FROM).name + ' to your covered apps.');
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
-window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn };
+window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn, openLink:openLink };
 // Offline support + ask the browser not to clear this data.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});

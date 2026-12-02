@@ -1,10 +1,14 @@
 // Offline support. Bump VERSION whenever app files change so phones pick up the update.
-var VERSION = 'hub-v5';
+var VERSION = 'hub-v6';
 var SHELL = ['./', 'index.html', 'config.js', 'questions.js', 'picks.js', 'icon-180.png', 'manifest.webmanifest'];
 var PHOTOS = 'hub-photos';
+var WAIT_MS = 3000;
 
 self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
+  // cache: 'reload' skips the browser's HTTP cache, so a new version never stores an old config.js.
+  e.waitUntil(caches.open(VERSION).then(function(c){
+    return c.addAll(SHELL.map(function(u){ return new Request(u, { cache: 'reload' }); }));
+  }).then(function(){ return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function(e){
@@ -28,16 +32,17 @@ self.addEventListener('fetch', function(e){
   }
   if (url.origin !== location.origin) return;
 
-  // App files: answer from cache right away (works offline, ignores ?from=... in the URL),
-  // and refresh the cache in the background for next time.
+  // App files: network first, so changes to the site show up on the next open.
+  // Offline, or no answer within a few seconds: use the cached copy (ignores ?from=... in the URL).
   var key = req.mode === 'navigate' ? 'index.html' : req;
   e.respondWith(caches.open(VERSION).then(function(c){
-    return c.match(key, { ignoreSearch: true }).then(function(hit){
-      var net = fetch(req).then(function(res){
-        if (res && res.ok) c.put(key, res.clone());
-        return res;
-      }).catch(function(){ return hit; });
-      return hit || net;
+    var net = fetch(req, { cache: 'no-cache' }).then(function(res){
+      if (res && res.ok) c.put(key, res.clone());
+      return res;
     });
+    var cached = function(){ return c.match(key, { ignoreSearch: true }); };
+    var slow = new Promise(function(done){ setTimeout(done, WAIT_MS); }).then(cached);
+    return Promise.race([net.catch(cached), slow.then(function(hit){ return hit || net; })])
+      .then(function(res){ return res || net; });
   }));
 });
