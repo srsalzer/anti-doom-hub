@@ -317,8 +317,27 @@ function applyPersonal(){
   QB = (window.HUB_QUESTIONS || []).concat(P.questions || []);
   // Built-in moves marked core stay available even when personal settings bring their own list.
   JSON.parse(BASE).moves.forEach(function(m){ if (m.core && !C.moves.some(function(x){ return x.id === m.id; })) C.moves.push(m); });
+  // Covered apps you add, rename or remove in the Hub are saved here and win over config.
+  C.allApps = Array.isArray(S.apps) ? S.apps : C.apps;
+  C.apps = C.allApps.filter(function(a){ return !a.removed; });
 }
 applyPersonal();
+
+/* ---------- covered apps (editable in Insights, kept in Safari storage) ---------- */
+function appSlug(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 30); }
+function titleCase(id){ return String(id).replace(/[-_.]+/g, ' ').replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }); }
+function lettersFor(name){ var t = String(name).replace(/[^A-Za-z0-9]/g, ''); return t ? t.charAt(0).toUpperCase() + t.charAt(1).toLowerCase() : '?'; }
+function ensureAppStore(){ if (!Array.isArray(S.apps)) S.apps = C.allApps.map(function(a){ return Object.assign({}, a); }); }
+function storedApp(id){ ensureAppStore(); for (var i = 0; i < S.apps.length; i++) if (S.apps[i].id === id) return S.apps[i]; return null; }
+function addApp(id, name){
+  id = appSlug(id); if (!id) return null;
+  var a = storedApp(id);
+  if (a){ if (!a.removed) return a; a.removed = false; }
+  else { name = String(name || '').trim() || titleCase(id); a = { id:id, name:name, reelsPerMin:2, letter:lettersFor(name), added:T() }; S.apps.push(a); }
+  save(); applyPersonal(); return a;
+}
+function removeApp(id){ var a = storedApp(id); if (a){ a.removed = true; save(); applyPersonal(); } }
+function renameApp(id, name){ var a = storedApp(id); name = String(name || '').trim(); if (a && name){ a.name = name; a.letter = lettersFor(name); save(); applyPersonal(); } }
 function save(){
   var cut = T() - 120 * DAY;
   S.events = S.events.filter(function(e){ return e.t > cut; });
@@ -330,8 +349,8 @@ function save(){
 function log(type, app, data){ S.events.push({ t:T(), type:type, app:app || null, data:data || {} }); save(); }
 
 /* ---------- URL params ---------- */
-var FROM = (params.get('from') || '').toLowerCase() || null;
-if (FROM && !appById(FROM)) FROM = null;
+var FROM = appSlug(params.get('from')) || null, AUTO_ADDED = null;
+if (FROM && !C.apps.some(function(a){ return a.id === FROM; })){ var wasKnown = !!storedApp(FROM); addApp(FROM); AUTO_ADDED = wasKnown ? 'back' : 'new'; }
 var CHECKIN = params.get('checkin') === '1';
 var RAWQ = params.get('q');
 var RAWPICK = params.get('pick');
@@ -342,7 +361,12 @@ if (FROM) log('redirect_shown', FROM, { visit:VISIT, checkin:CHECKIN });
 try { history.replaceState(null, '', location.pathname + (DEBUG ? '?debug=1' : '')); } catch(e){}
 
 /* ---------- derived data ---------- */
-function appById(id){ for (var i = 0; i < C.apps.length; i++) if (C.apps[i].id === id) return C.apps[i]; return null; }
+function appById(id){
+  if (!id) return null;
+  var lists = [C.apps, C.allApps || [], JSON.parse(BASE).apps];
+  for (var j = 0; j < lists.length; j++) for (var i = 0; i < lists[j].length; i++) if (lists[j][i].id === id) return lists[j][i];
+  return { id:id, name:titleCase(id), reelsPerMin:2, letter:lettersFor(titleCase(id)) };
+}
 function evIn(type, a, b){ return S.events.filter(function(e){ return e.type === type && e.t >= a && e.t < (b || Infinity); }); }
 function today0(){ return dayStart(T()); }
 function opensToday(){ return evIn('redirect_shown', today0()).length; }
@@ -756,8 +780,9 @@ function renderZone(){
       '<div class="muted" style="margin-top:4px">' + (nf ? 'Tomorrow-you has ' + esc(nf.course) + ' in ' + nf.days + (nf.days === 1 ? ' day.' : ' days.') : 'Tomorrow-you would like some sleep.') + '</div>' +
       '<button class="btn" style="margin-top:14px" data-act="show-anyway">Show anyway</button></div>';
   } else {
-    h += '<div class="section-sub">Each one asks a few things first.</div><div class="tiles">' + C.apps.map(function(a){
-      return '<button class="tile" data-act="unlock" data-app="' + a.id + '"><span class="ic">' + esc(a.letter) + '</span>' + esc(a.name) + '</button>'; }).join('') + '</div>';
+    if (!C.apps.length) h += '<div class="section-sub">No covered apps. Add one in Insights, under Covered apps.</div>';
+    else h += '<div class="section-sub">Each one asks a few things first.</div><div class="tiles">' + C.apps.map(function(a){
+      return '<button class="tile" data-act="unlock" data-app="' + esc(a.id) + '"><span class="ic">' + esc(a.letter) + '</span>' + esc(a.name) + '</button>'; }).join('') + '</div>';
   }
   $('#zone').innerHTML = h;
 }
@@ -1020,7 +1045,7 @@ function openRecap(){
 var IN_RANGE = 'today';
 function renderInsights(){
   var t = T(), a = IN_RANGE === 'today' ? today0() : today0() - 6 * DAY, w = weekStats(a, t + 1);
-  var perApp = C.apps.map(function(ap){ return { ap:ap, n:w.ev.filter(function(e){ return e.type === 'redirect_shown' && e.app === ap.id; }).length }; });
+  var perAppCounts = {}; w.ev.forEach(function(e){ if (e.type === 'redirect_shown' && e.app) perAppCounts[e.app] = (perAppCounts[e.app] || 0) + 1; });
   var maxH = Math.max.apply(null, w.hours.concat([1]));
   var chose = {}; w.ev.filter(function(e){ return e.type === 'move_chosen'; }).forEach(function(e){ chose[e.data.move] = (chose[e.data.move] || 0) + 1; });
   function bars(obj, label, color){ var ks = Object.keys(obj || {}).sort(function(x, y){ return obj[y] - obj[x]; }); var mx = ks.length ? obj[ks[0]] : 1;
@@ -1036,7 +1061,7 @@ function renderInsights(){
   h += '<div class="card"><h2 style="font-size:17px">What the data says</h2>' + sentences(w).map(function(s){ return '<p style="margin:8px 0">' + esc(s) + '</p>'; }).join('') + '</div>';
   h += '<div class="card"><h2 style="font-size:17px">Opens by hour</h2><div class="bars">' + w.hours.map(function(n, i){ return '<i title="' + fmtHour(i) + ': ' + n + '" style="height:' + (n / maxH * 100) + '%;' + (n ? '' : 'opacity:.25') + '"></i>'; }).join('') +
     '</div><div class="bars-x"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div></div>';
-  h += '<div class="card"><h2 style="font-size:17px">Opens per app</h2>' + bars(perApp.reduce(function(o, x){ if (x.n) o[x.ap.id] = x.n; return o; }, {}), function(k){ return appById(k).name; }, 'var(--social)') + '</div>';
+  h += '<div class="card"><h2 style="font-size:17px">Opens per app</h2>' + bars(perAppCounts, function(k){ var a = appById(k); return a.name + (C.apps.some(function(x){ return x.id === k; }) ? '' : ' (removed)'); }, 'var(--social)') + '</div>';
   h += '<div class="card"><h2 style="font-size:17px">What you chose instead</h2>' + bars(chose, moveName, 'var(--read)') + '</div>';
   h += '<div class="card"><h2 style="font-size:17px">What you scrolled</h2>' + bars(w.tags && w.tags.all, cap, 'var(--create)') + '</div>';
   h += '<div class="card"><h2 style="font-size:17px">Why you scrolled</h2>' + bars(w.reasons && w.reasons.all, cap, 'var(--sleep)') + '</div>';
@@ -1048,6 +1073,7 @@ function renderInsights(){
   var saved = S.picks.saved.map(function(x){ return pickById(x.id); }).filter(Boolean);
   h += '<div class="card"><h2 style="font-size:17px">Your list</h2>' + (saved.length ? '<ul class="list">' + saved.map(function(it){ return '<li><span>' + esc(it.title) + '<br><span class="tiny">' + (pickKind(it.id) === 'books' ? 'Book · ' : 'Movie · ') + esc(it.by) + '</span></span><button class="small muted" data-act="pk-unsave" data-id="' + it.id + '">Remove</button></li>'; }).join('') + '</ul>' : '<div class="small muted">Books and movies you save from Find me something show up here.</div>') +
     '<button class="btn full" style="margin-top:10px" data-act="pk-open">Find me something</button></div>';
+  h += appsCardHTML();
   h += '<div class="card" id="dataCard"><h2 style="font-size:17px">Your data</h2>' +
     '<div class="small" style="margin-bottom:6px"><b>This copy: ' + (IS_APP ? 'Home Screen app' : 'Safari tab') + '</b></div>' +
     '<div class="small muted">' + (IS_APP
@@ -1059,6 +1085,25 @@ function renderInsights(){
     '<div class="row"><button class="btn" data-act="import">Import file</button><button class="btn primary" data-act="export">Export JSON</button></div></div>';
   $('#insightsView').innerHTML = h;
 }
+var APP_EDIT = null, APP_CONFIRM = null;
+function appsCardHTML(){
+  var removed = (C.allApps || []).filter(function(a){ return a.removed; });
+  var rows = C.apps.map(function(a){
+    if (APP_EDIT === a.id) return '<li style="display:block"><input type="text" id="appRename" value="' + esc(a.name) + '" aria-label="New name for ' + esc(a.name) + '">' +
+      '<div class="row"><button class="btn" data-act="app-edit-cancel">Cancel</button><button class="btn primary" data-act="app-rename-save" data-id="' + esc(a.id) + '">Save</button></div></li>';
+    return '<li><span>' + esc(a.name) + '<br><span class="tiny">id: ' + esc(a.id) + '</span></span><span style="display:flex;gap:6px;flex:none">' +
+      '<button class="btn" style="min-height:34px;padding:6px 10px;font-size:14px" data-act="app-edit" data-id="' + esc(a.id) + '">Rename</button>' +
+      '<button class="btn" style="min-height:34px;padding:6px 10px;font-size:14px' + (APP_CONFIRM === a.id ? ';background:var(--gym);color:#fff' : '') + '" data-act="app-remove" data-id="' + esc(a.id) + '">' + (APP_CONFIRM === a.id ? 'Tap to confirm' : 'Remove') + '</button></span></li>';
+  }).join('');
+  return '<div class="card" id="appsCard"><h2 style="font-size:17px">Covered apps</h2>' +
+    '<div class="small muted">Apps the Hub stands in front of. Each one also needs a row in the Hub Pass dictionary and an automation that sends its id to Hub Gate.</div>' +
+    (rows ? '<ul class="list" style="margin-top:6px">' + rows + '</ul>' : '<div class="small muted" style="margin-top:8px">No covered apps yet.</div>') +
+    '<label class="f" for="appAdd">Add an app</label><div style="display:flex;gap:8px"><input type="text" id="appAdd" placeholder="e.g. Snapchat" autocomplete="off" style="flex:1;min-width:0"><button class="btn primary" data-act="app-add">Add</button></div>' +
+    '<div class="tiny" style="margin-top:6px">Its id is the name in lowercase with no spaces. Use that exact id in its automation.</div>' +
+    (removed.length ? '<div class="small muted" style="margin-top:12px">Removed (past stats kept): ' + removed.map(function(a){ return esc(a.name) + ' <button class="small" style="color:var(--study);font-weight:600" data-act="app-restore" data-id="' + esc(a.id) + '">Restore</button>'; }).join(', ') + '</div>' : '') +
+    '</div>';
+}
+function rerenderApps(){ renderInsights(); renderZone(); var c = $('#appsCard'); if (c) c.scrollIntoView({ block:'nearest' }); }
 function sentences(w){
   var out = [];
   if (w.opens >= 3){
@@ -1121,6 +1166,7 @@ function mergeIn(o){
   for (var id in (o.moves || {})){ var a = S.moves[id] = S.moves[id] || {}, b = o.moves[id]; if ((b.lastDone || 0) > (a.lastDone || 0)) a.lastDone = b.lastDone; }
   var op = (o.picks && o.picks.saved) || []; op.forEach(function(x){ if (!isSaved(x.id)){ S.picks.saved.push(x); added++; } });
   if (!S.personal && o.personal) S.personal = o.personal;
+  if (Array.isArray(o.apps)){ ensureAppStore(); o.apps.forEach(function(x){ if (x && x.id && !storedApp(x.id)){ S.apps.push(x); added++; } }); }
   if (o.firstSeen && (!S.firstSeen || o.firstSeen < S.firstSeen)) S.firstSeen = o.firstSeen;
   if ((o.lastExport || 0) > (S.lastExport || 0)) S.lastExport = o.lastExport;
   S.streakBest = Math.max(S.streakBest || 0, o.streakBest || 0);
@@ -1186,6 +1232,15 @@ document.addEventListener('click', function(e){
     case 'recap-goal': $('#sheetRoot').innerHTML = ''; QN_FORCE = true; QN_OPEN = true; renderPinned(); setTimeout(function(){ var g = $('#qnGoal'); if (g){ g.scrollIntoView({ block:'center' }); g.focus(); } }, 50); break;
     case 'export': exportData(); break;
     case 'import': $('#importFile').click(); break;
+    case 'app-add': var ai = $('#appAdd'), nm = ai ? ai.value.trim() : ''; if (!appSlug(nm)){ toast('Type the app\'s name first.'); break; }
+      var exists = C.apps.some(function(x){ return x.id === appSlug(nm); }); var na = addApp(appSlug(nm), nm);
+      toast(exists ? na.name + ' is already covered.' : 'Added ' + na.name + '. Its id is ' + na.id + '.'); APP_CONFIRM = null; rerenderApps(); break;
+    case 'app-edit': APP_EDIT = el.dataset.id; APP_CONFIRM = null; rerenderApps(); var rn = $('#appRename'); if (rn){ rn.focus(); rn.select(); } break;
+    case 'app-edit-cancel': APP_EDIT = null; rerenderApps(); break;
+    case 'app-rename-save': var rv = $('#appRename'); if (rv && rv.value.trim()){ renameApp(el.dataset.id, rv.value); toast('Renamed.'); } APP_EDIT = null; rerenderApps(); break;
+    case 'app-remove': if (APP_CONFIRM !== el.dataset.id){ APP_CONFIRM = el.dataset.id; rerenderApps(); break; }
+      var rname = appById(el.dataset.id).name; removeApp(el.dataset.id); APP_CONFIRM = null; toast('Removed ' + rname + '. Past stats are kept.'); rerenderApps(); break;
+    case 'app-restore': addApp(el.dataset.id); toast('Restored ' + appById(el.dataset.id).name + '.'); rerenderApps(); break;
     case 'budget-edit': BUDGET_EDIT = true; renderToday(); break;
     case 'budget-set': S.settings.budgetMin = +v; BUDGET_EDIT = false; save(); log('budget_set', null, { min:+v }); renderAll(); toast('Budget set to ' + v + ' min a day.'); break;
     case 'split-ok': S.splitTipDone = true; save(); renderPinned(); break;
@@ -1297,6 +1352,7 @@ startCheckin();
 renderAll();
 if (RAWPICK){ var aip = parseAIPick(RAWPICK); if (aip) openAIPick(aip); else toast('The AI answer came back in a format the Hub could not read. Try again.'); }
 else if (recapDue()) openRecap();
+if (AUTO_ADDED && FROM) toast((AUTO_ADDED === 'new' ? 'Added ' : 'Brought back ') + appById(FROM).name + ' to your covered apps.');
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
 window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn };
 // Offline support + ask the browser not to clear this data.

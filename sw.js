@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever app files change so phones pick up the update.
-var VERSION = 'hub-v4';
+var VERSION = 'hub-v5';
 var SHELL = ['./', 'index.html', 'config.js', 'questions.js', 'picks.js', 'icon-180.png', 'manifest.webmanifest'];
 var PHOTOS = 'hub-photos';
 

@@ -4,12 +4,11 @@
 window.HUB_CONFIG = {
   name: '',
 
-  // Covered apps. id must match what the Hub Gate automation passes in ?from=
+  // Default covered apps. id must match what the Hub Gate automation passes in ?from=
+  // Add, rename or remove apps in the Hub (Insights > Covered apps). Unknown ?from= ids get added automatically.
   apps: [
     { id: 'instagram', name: 'Instagram', reelsPerMin: 3, letter: 'IG' },
-    { id: 'tiktok',    name: 'TikTok',    reelsPerMin: 3, letter: 'TT' },
-    { id: 'youtube',   name: 'YouTube',   reelsPerMin: 2, letter: 'YT' },
-    { id: 'x',         name: 'X',         reelsPerMin: 0, letter: 'X' }
+    { id: 'youtube',   name: 'YouTube',   reelsPerMin: 2, letter: 'YT' }
   ],
 
   finalsEnd: '2000-01-01',
