@@ -8,22 +8,29 @@
 <title>Hub</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
-  --study:#0a84ff; --create:#ff9f0a; --read:#30d158; --gym:#ff453a; --ideas:#ffd60a; --social:#ff375f; --sleep:#5e5ce6;
+  --study:#0a84ff; --create:#ff9f0a; --read:#30d158; --gym:#ff453a; --ideas:#ffd60a; --social:#ff375f; --sleep:#5e5ce6; --calm:#64d2ff;
   --text:#fff; --text2:rgba(255,255,255,.72); --text3:rgba(255,255,255,.5);
   --glass:rgba(255,255,255,.12); --glass-strong:rgba(255,255,255,.18); --stroke:rgba(255,255,255,.18);
-  --sheet:rgba(28,30,38,.82);
+  --sheet:rgba(20,16,36,.94);
+  --h1:#7b5cff; --h2:#ff4fd8; --h3:#35e0ff; --h4:#ffb86b; --aurora:.55;
   --radius:22px; --drain:0;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
   color-scheme:dark;
 }
 body.late{
-  --study:#6f9fd8; --create:#d9934a; --read:#7fbf7a; --gym:#d9735f; --ideas:#d9b85a; --social:#d97a8c; --sleep:#9f8fe0;
+  --study:#6f9fd8; --create:#d9934a; --read:#7fbf7a; --gym:#d9735f; --ideas:#d9b85a; --social:#d97a8c; --sleep:#9f8fe0; --calm:#7fb8c9;
   --text:#f6e7d3; --text2:rgba(246,231,211,.7); --text3:rgba(246,231,211,.45);
   --glass:rgba(255,190,140,.08); --glass-strong:rgba(255,190,140,.14); --stroke:rgba(255,200,160,.16);
-  --sheet:rgba(34,26,22,.88);
+  --sheet:rgba(34,26,22,.95);
+  --h1:#8a5fd1; --h2:#d9627f; --h3:#e0955a; --h4:#c9a46b; --aurora:.3;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#0b0f1a}
@@ -31,7 +38,7 @@ body{margin:0;background:transparent;color:var(--text)}
 body{font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-#bg{position:fixed;inset:-2px;background:#0b0f1a center/cover no-repeat;z-index:-3;
+#bg{position:fixed;inset:-2px;background:#0b0f1a center/cover no-repeat;z-index:-4;
   filter:saturate(calc(1 - .92*var(--drain))) brightness(calc(1 - .6*var(--drain)));transform:scale(1.02)}
 body.late #bg{filter:saturate(calc(.55 - .5*var(--drain))) sepia(.35) brightness(calc(.55 - .3*var(--drain)))}
 #scrim{position:fixed;inset:0;z-index:-2;pointer-events:none;
@@ -157,13 +164,64 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
 .dbg input{font-size:13px;padding:6px}
 [hidden]{display:none!important}
 
+.budget{margin-top:12px;padding:0 6px}
+.budget .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--text2)}
+.budget .top b{color:var(--text);font-size:15px}
+.budget .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.budget .bar i{display:block;height:100%;border-radius:99px;background:var(--read);transition:width .4s}
+.budget.warn .bar i{background:var(--create)}
+.budget.over .bar i{background:var(--gym)}
+.budget-edit{background:none;border:0;color:var(--text2);font:inherit;font-size:13px;text-decoration:underline;padding:4px 0;min-height:32px}
+.streak{color:#ffd60a}
+.breath{display:grid;place-items:center;padding:24px 0 8px}
+.breath .orb{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--calm) 70%,#fff),var(--calm));
+  box-shadow:0 0 60px color-mix(in srgb,var(--calm) 50%,transparent);transform:scale(.55);transition:transform 4s linear;display:grid;place-items:center;color:#06202b;font-weight:800;font-size:30px}
+.breath .phase{font-size:24px;font-weight:700;margin-top:22px}
+.breath .left{font-size:14px;color:var(--text2);margin-top:4px}
+.pick-card{margin-top:14px;padding:16px;border-radius:18px;background:var(--glass-strong);border:1px solid var(--stroke)}
+.pick-card .pt{font-size:22px;font-weight:800;line-height:1.2}
+.pick-card .pb{font-size:14px;color:var(--text2);margin-top:2px}
+.pick-card .pl{margin-top:8px}
+.seg2{display:flex;gap:6px;margin-top:10px}
+.seg2 .chip{flex:1;text-align:center}
+/* ---------- hypnotic layer ---------- */
+@property --hue{syntax:'<angle>';inherits:false;initial-value:0deg}
+#aurora{position:fixed;inset:-20%;z-index:-3;pointer-events:none;opacity:var(--aurora);mix-blend-mode:screen;filter:blur(60px) saturate(1.3);
+  animation:auroraSpin 90s linear infinite}
+#aurora i{position:absolute;width:60%;height:60%;border-radius:50%;opacity:.85}
+#aurora i:nth-child(1){left:5%;top:10%;background:radial-gradient(circle,var(--h1),transparent 65%);animation:drift1 23s ease-in-out infinite alternate}
+#aurora i:nth-child(2){right:0;top:25%;background:radial-gradient(circle,var(--h2),transparent 65%);animation:drift2 29s ease-in-out infinite alternate}
+#aurora i:nth-child(3){left:20%;bottom:0;background:radial-gradient(circle,var(--h3),transparent 65%);animation:drift3 31s ease-in-out infinite alternate}
+#aurora i:nth-child(4){right:15%;bottom:15%;width:45%;height:45%;background:radial-gradient(circle,var(--h4),transparent 65%);animation:drift1 37s ease-in-out infinite alternate-reverse}
+@keyframes auroraSpin{to{transform:rotate(360deg)}}
+@keyframes drift1{to{transform:translate(25%,18%) scale(1.25)}}
+@keyframes drift2{to{transform:translate(-30%,12%) scale(.8)}}
+@keyframes drift3{to{transform:translate(15%,-25%) scale(1.2)}}
+.hero .title{background:linear-gradient(100deg,#fff 0%,#fff 30%,color-mix(in srgb,var(--h3) 60%,#fff) 45%,color-mix(in srgb,var(--h2) 60%,#fff) 55%,#fff 70%,#fff 100%);
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 9s ease-in-out infinite;
+  text-shadow:none;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45))}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.pill.glow{position:relative;border-color:transparent;background:linear-gradient(rgba(20,16,36,.6),rgba(20,16,36,.6)) padding-box,
+  conic-gradient(from var(--hue),var(--h1),var(--h2),var(--h4),var(--h3),var(--h1)) border-box;border:1.5px solid transparent;animation:hueSpin 6s linear infinite}
+.pill.glow .streak{background:linear-gradient(90deg,var(--h4),var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes hueSpin{to{--hue:360deg}}
+.budget .bar i{background:linear-gradient(90deg,var(--h3),var(--h1),var(--h2));background-size:200% 100%;animation:flow 6s linear infinite}
+.budget.warn .bar i{background:linear-gradient(90deg,var(--h4),var(--h2))}
+.budget.over .bar i{background:linear-gradient(90deg,#ff453a,var(--h2))}
+@keyframes flow{to{background-position:-200% 0}}
+.breath .orb{background:conic-gradient(from var(--hue),var(--h3),var(--h1),var(--h2),var(--h4),var(--h3));animation:hueSpin 8s linear infinite;
+  box-shadow:0 0 50px color-mix(in srgb,var(--h1) 60%,transparent),0 0 110px color-mix(in srgb,var(--h2) 35%,transparent);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4);position:relative}
+.breath .orb::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid color-mix(in srgb,var(--h3) 50%,transparent);animation:ripple 4s ease-out infinite}
+@keyframes ripple{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.pick-card{background:linear-gradient(140deg,color-mix(in srgb,var(--h1) 22%,transparent),color-mix(in srgb,var(--h2) 14%,transparent) 60%,color-mix(in srgb,var(--h3) 16%,transparent))}
+.chip.on{background:linear-gradient(120deg,#fff,color-mix(in srgb,var(--h3) 25%,#fff))}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
-<div id="bg"></div><div id="scrim"></div><div id="dim"></div>
+<div id="bg"></div><div id="aurora"><i></i><i></i><i></i><i></i></div><div id="scrim"></div><div id="dim"></div>
 
 <div class="wrap" id="hubView">
   <header class="hero" id="hero"></header>
@@ -191,13 +249,16 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
 
 <script src="config.js"></script>
 <script src="questions.js"></script>
+<script src="picks.js"></script>
 <script>
 (function(){
 'use strict';
-var BASE = JSON.stringify(window.HUB_CONFIG), C = window.HUB_CONFIG, QB = window.HUB_QUESTIONS || [], FU = window.HUB_FOLLOWUPS || {};
+var BASE = JSON.stringify(window.HUB_CONFIG), C = window.HUB_CONFIG, QB = window.HUB_QUESTIONS || [], FU = window.HUB_FOLLOWUPS || {}, PK_DATA = window.HUB_PICKS || { books:[], movies:[] };
 var KEY = 'hub.v1', DKEY = 'hub.debugClock';
 var params = new URLSearchParams(location.search);
 var DEBUG = params.get('debug') === '1';
+// true when running as the Home Screen web app, false in a Safari tab. iPhone gives each its own storage.
+var IS_APP = !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 
 /* ---------- utils ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
@@ -232,13 +293,16 @@ function daysBetween(a, b){ return Math.round((dayStart(b) - dayStart(a)) / DAY)
 var memStore = null;
 function fresh(){
   return { v:1, settings:{}, book:{ title:C.book.title, page:C.book.page }, lastExport:null, lastRecapWeek:null,
-    events:[], sessions:[], questionnaire:[], questionsShown:[], moves:{}, captures:[], firstSeen:null };
+    events:[], sessions:[], questionnaire:[], questionsShown:[], moves:{}, captures:[], firstSeen:null,
+    picks:{ saved:[], seen:[] }, streakBest:0, splitTipDone:false };
 }
 function load(){
   var raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){ raw = memStore; }
   var s = fresh();
   if (raw) { try { var o = JSON.parse(raw); for (var k in o) s[k] = o[k]; } catch(e){} }
+  if (!s.picks || !Array.isArray(s.picks.saved)) s.picks = { saved:[], seen:[] };
+  if (!s.settings) s.settings = {};
   return s;
 }
 var S = load();
@@ -249,6 +313,8 @@ function applyPersonal(){
   C = JSON.parse(BASE);
   ['name','finals','finalsEnd','moves','moreOf','apps','lateNight','passMinutes','passOptions','chillPasses'].forEach(function(k){ if (P[k] !== undefined) C[k] = P[k]; });
   QB = (window.HUB_QUESTIONS || []).concat(P.questions || []);
+  // Built-in moves marked core stay available even when personal settings bring their own list.
+  JSON.parse(BASE).moves.forEach(function(m){ if (m.core && !C.moves.some(function(x){ return x.id === m.id; })) C.moves.push(m); });
 }
 applyPersonal();
 function save(){
@@ -283,6 +349,20 @@ function sessMin(s){ return Math.max(0, Math.min(s.passMin, (T() - s.start) / MI
 function sessReels(s){ var f = s.passMin ? sessMin(s) / s.passMin : 1; return (s.reelsEst || 0) * (s.reelsEdited ? 1 : f); }
 function sumMin(list){ return Math.round(list.reduce(function(a, s){ return a + sessMin(s); }, 0)); }
 function sumReels(list){ return Math.round(list.reduce(function(a, s){ return a + sessReels(s); }, 0)); }
+/* ---------- daily budget + streaks ---------- */
+function budgetMin(){ return +S.settings.budgetMin || C.dailyBudgetMin || 45; }
+function minDay(d0){ return sumMin(sessionsIn(d0, d0 + DAY)); }
+function minToday(){ return minDay(today0()); }
+function overBudget(){ return minToday() >= budgetMin(); }
+// A day counts toward the streak when estimated scroll minutes stayed under the budget.
+function streakInfo(){
+  var b = budgetMin(), first = dayStart(S.firstSeen || T()), t0 = today0(), run = 0, best = 0, d;
+  for (d = first; d < t0; d += DAY){ if (minDay(d) < b){ run++; best = Math.max(best, run); } else run = 0; }
+  var past = run, todayOk = minDay(t0) < b, cur = past + (todayOk ? 1 : 0);
+  best = Math.max(best, cur);
+  if (best > (S.streakBest || 0)){ S.streakBest = best; save(); }
+  return { past:past, cur:cur, todayOk:todayOk, best:S.streakBest || best };
+}
 function redirectStats(a, b){
   var visits = evIn('redirect_shown', a, b).map(function(e){ return e.data.visit; });
   var lost = {}; evIn('unlock_passed', a, (b || Infinity) + 2 * HOUR).forEach(function(e){ if (e.data.visit) lost[e.data.visit] = 1; });
@@ -368,8 +448,8 @@ function scoreMoves(opts){
   out.sort(function(a, b){ return b.score - a.score; });
   return out;
 }
-var ICON = { study:'S', create:'M', read:'R', gym:'G', ideas:'I', social:'F', sleep:'Z' };
-var GLYPH = { study:'✎', create:'♫', read:'❧', gym:'↑', ideas:'★', social:'☺', sleep:'☾' };
+var ICON = { study:'S', create:'M', read:'R', gym:'G', ideas:'I', social:'F', sleep:'Z', calm:'B' };
+var GLYPH = { study:'✎', create:'♫', read:'❧', gym:'↑', ideas:'★', social:'☺', sleep:'☾', calm:'◯' };
 
 /* ---------- question picking ---------- */
 function cleanQ(q){
@@ -453,6 +533,8 @@ function runMove(id, source){
   var a = mv.action;
   if (a.type === 'open') go(shortcut('Hub Open', a.app));
   else if (a.type === 'timer') go(shortcut('Hub Timer', a.minutes + '|' + a.label));
+  else if (a.type === 'breathe'){ openBreathe(a.seconds || 64); return; }
+  else if (a.type === 'picker'){ openPicker(); return; }
   else if (a.type === 'capture'){ var inp = $('#capInput'); if (inp){ inp.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(function(){ inp.focus(); }, 350); } toast('Two minutes. One line.'); }
   else toast('Nice. Logged.');
   renderAll();
@@ -500,6 +582,9 @@ function renderHero(){
     chips += '<span class="pill"><i class="dot"></i>Finals end in ' + left + (left === 1 ? ' day' : ' days') + '</span>';
     if (nf) chips += '<span class="pill">Next: ' + esc(nf.course) + (nf.days === 0 ? ' today' : ' in ' + nf.days + 'd') + '</span>';
   }
+  var sk = streakInfo();
+  if (sk.cur >= 1) chips += '<span class="pill glow"><b class="streak">' + sk.cur + '-day streak</b>' + (sk.best > sk.cur ? '<span class="muted" style="font-size:12px">best ' + sk.best + '</span>' : '') + '</span>';
+  else if (sk.best) chips += '<span class="pill" style="color:var(--text2)">Streak reset. Best: ' + sk.best + ' days</span>';
   if (FROM) chips += '<span class="pill" style="color:var(--text2)">You opened ' + esc(appById(FROM).name) + '</span>';
   $('#hero').innerHTML = '<div class="place">⌖ ' + esc(place.name) + '</div>' +
     '<h1 class="title">' + esc(greeting(d)) + '</h1>' +
@@ -510,8 +595,19 @@ function renderToday(){
   var t0 = today0(), ss = sessionsIn(t0), rs = redirectStats(t0);
   $('#today').innerHTML = '<div class="card" style="padding:14px 10px"><div class="strip">' +
     stat(opensToday(), 'opens') + stat(ss.length, 'sessions') + stat('~' + sumMin(ss), 'est. min') + stat('~' + sumReels(ss), 'est. reels') +
-    stat(rs.rate + '%', 'Hub won') + '</div></div>';
+    stat(rs.rate + '%', 'Hub won') + '</div>' + budgetHTML() + '</div>';
   function stat(v, l){ return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
+}
+
+var BUDGET_EDIT = false;
+function budgetHTML(){
+  var b = budgetMin(), m = minToday(), p = clamp(m / b, 0, 1), left = b - m;
+  var cls = m >= b ? ' over' : p >= .75 ? ' warn' : '';
+  var h = '<div class="budget' + cls + '"><div class="top"><span><b>~' + m + ' of ' + b + ' min</b> scroll budget</span><span>' +
+    (left > 0 ? '~' + left + ' min left' : 'Over budget') + '</span></div><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div>';
+  if (BUDGET_EDIT) h += '<div class="chips">' + (C.budgetOptions || [20, 30, 45, 60, 90]).map(function(o){ return '<button class="chip' + (o === b ? ' on' : '') + '" data-act="budget-set" data-val="' + o + '">' + o + ' min</button>'; }).join('') + '</div>';
+  else h += '<button class="budget-edit" data-act="budget-edit">Change budget</button>';
+  return h + '</div>';
 }
 
 /* ---------- pinned cards: recap, backup, questionnaire ---------- */
@@ -529,6 +625,10 @@ function renderPinned(){
   var h = '';
   if (!S.personal) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Load your personal settings</b><div class="small muted">Pick your private settings file, or paste it. It stays on this phone.</div></div><button class="btn primary" data-act="import">Load file</button></div>' +
     '<div class="card" id="pasteCard"><b>Or paste your settings</b><textarea id="pasteBox" placeholder="Paste the settings text here" style="margin-top:8px"></textarea><button class="btn primary full" style="margin-top:8px" data-act="paste-load">Load pasted settings</button></div>';
+  if (IS_APP && !S.splitTipDone){
+    h += '<div class="card"><b>Heads up: this is the Home Screen copy</b><div class="small muted" style="margin-top:4px">iPhone keeps Home Screen web apps and Safari in separate storage, and your Hub Gate shortcut opens Safari. To keep one set of data, see <i>Your data</i> in Insights.</div>' +
+      '<div class="row"><button class="btn" data-act="split-ok">Got it</button><button class="btn primary" data-act="tab" data-tab="insights">Show me</button></div></div>';
+  }
   if (backupDue()){
     h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Back up your Hub data.</b><div class="small muted">' +
       (S.lastExport ? 'Last backup was ' + daysBetween(S.lastExport, T()) + ' days ago.' : 'Safari can clear site data, and this is the only copy.') +
@@ -630,9 +730,10 @@ function renderMoves(){
       '<div class="s">' + esc(m.sub) + '</div>' + (m.why ? '<div class="why">' + esc(m.why) + '</div>' : '') + '<button class="x" data-act="dismiss" data-id="' + m.id + '">Not now</button></div>' +
       '<button class="go" data-act="move" data-id="' + m.id + '">' + actLabel(m.mv.action) + '</button>' +
       '</div>';
-  }).join('');
+  }).join('') + (list.some(function(m){ return m.id === 'pick'; }) ? '' :
+    '<button class="btn full" style="margin-top:8px" data-act="pk-open">❧ Find me a book or movie</button>');
 }
-function actLabel(a){ return a.type === 'timer' ? a.minutes + ' min' : a.type === 'open' ? 'Open' : a.type === 'capture' ? 'Write' : 'Done'; }
+function actLabel(a){ return a.type === 'timer' ? a.minutes + ' min' : a.type === 'open' ? 'Open' : a.type === 'capture' ? 'Write' : a.type === 'breathe' ? '1 min' : a.type === 'picker' ? 'Pick' : 'Done'; }
 function renderCapture(){
   $('#capture').innerHTML = '<div class="card" style="--c:var(--ideas)"><h2 style="font-size:17px">Quick capture</h2><div class="small muted">Business idea or book idea. One line.</div>' +
     '<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="capInput" placeholder="Write it down before it\'s gone" enterkeyhint="done"></div>' +
@@ -657,7 +758,7 @@ function renderZone(){
 /* ---------- unlock layer ---------- */
 var U = null, holdTimer = null;
 var INTENTS = ['Check a message','Post something','Bored','Habit','Wind down','Something specific'];
-function tierFor(){ if (isLate()) return 4; var n = Math.max(opensToday(), passesToday() + 1); return n <= 1 ? 1 : n <= 3 ? 2 : 4; }
+function tierFor(){ if (isLate() || overBudget()) return 4; var n = Math.max(opensToday(), passesToday() + 1); return n <= 1 ? 1 : n <= 3 ? 2 : 4; }
 function microFor(){
   var nf = nextFinal(), more = moreOf(), list = ['idea', 'stat'];
   if (nf) list.unshift('explain');
@@ -673,12 +774,12 @@ function openUnlock(appId){
 }
 function unlockReady(){ return U.intent && U.len && (!U.micro || U.micro.ok) && U.holdOk && U.typedOk; }
 function renderUnlock(){
-  var app = appById(U.app), late = isLate(), opts = late ? [C.lateNight.passMax] : C.passOptions;
+  var app = appById(U.app), late = isLate(), over = overBudget(), opts = (late || over) ? [Math.min(5, C.lateNight.passMax)] : C.passOptions;
   var n = Math.max(opensToday(), passesToday() + 1), ss = sessionsIn(today0());
   var h = '<div class="sheet-back" data-act="unlock-close-bg"><div class="sheet" role="dialog" aria-label="Unlock">' +
     '<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px">Open ' + esc(app.name) + '?</h2>' +
     '<button class="btn" style="min-height:34px;padding:6px 12px" data-act="unlock-close">Never mind</button></div>' +
-    '<div class="small muted" style="margin-top:2px">' + (late ? 'Late-night mode: every step, 5 minute max.' : ordinal(n) + ' open today.') + '</div>';
+    '<div class="small muted" style="margin-top:2px">' + (late ? 'Late-night mode: every step, 5 minute max.' : over ? 'Over your ' + budgetMin() + ' min budget: every step, 5 minute max.' : ordinal(n) + ' open today.') + '</div>';
   h += step(!!U.intent, 'Why are you opening it?', '<div class="chips">' + INTENTS.map(function(x){ return '<button class="chip' + (U.intent === x ? ' on' : '') + '" data-act="u-intent" data-val="' + x + '">' + x + '</button>'; }).join('') + '</div>');
   h += step(!!U.len, 'How long?', '<div class="chips">' + opts.map(function(m){ return '<button class="chip' + (U.len === m ? ' on' : '') + '" data-act="u-len" data-val="' + m + '" style="min-width:70px">' + m + ' min</button>'; }).join('') + '</div>');
   if (U.micro) h += microHTML(ss, n);
@@ -731,6 +832,85 @@ function unlockGo(){
   U = null; $('#sheetRoot').innerHTML = '';
   issuePass(app, len, 'unlock');
 }
+
+/* ---------- breathing reset ---------- */
+var BR = null;
+var BR_PHASES = [['Breathe in', 1], ['Hold', 1], ['Breathe out', .55], ['Hold', .55]];
+function openBreathe(total){
+  closeBreathe(true);
+  BR = { total:total, start:Date.now(), timer:null, phase:-1 };
+  $('#sheetRoot').innerHTML = '<div class="sheet-back"><div class="sheet" role="dialog" aria-label="Breathing reset" style="--c:var(--calm)">' +
+    '<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px">Breathing reset</h2>' +
+    '<button class="btn" style="min-height:34px;padding:6px 12px" data-act="br-stop">Stop</button></div>' +
+    '<div class="small muted">In 4, hold 4, out 4, hold 4. Follow the circle.</div>' +
+    '<div class="breath"><div class="orb" id="brOrb">4</div><div class="phase" id="brPhase">Get ready</div><div class="left" id="brLeft"></div></div></div></div>';
+  log('breathe_started', FROM, {});
+  brTick(); BR.timer = setInterval(brTick, 250);
+}
+function brTick(){
+  if (!BR) return;
+  var el = (Date.now() - BR.start) / 1000, orb = $('#brOrb');
+  if (!orb) return closeBreathe(true);
+  if (el >= BR.total){ closeBreathe(false); return; }
+  var ph = Math.floor(el / 4) % 4, inPh = 4 - Math.floor(el % 4);
+  if (ph !== BR.phase){ BR.phase = ph; orb.style.transform = 'scale(' + BR_PHASES[ph][1] + ')'; $('#brPhase').textContent = BR_PHASES[ph][0]; if (navigator.vibrate) navigator.vibrate(15); }
+  orb.textContent = inPh;
+  var left = Math.ceil(BR.total - el); $('#brLeft').textContent = left + 's left';
+}
+function closeBreathe(cancelled){
+  if (!BR) return;
+  clearInterval(BR.timer);
+  if (!cancelled){ log('breathe_done', FROM, {}); toast('Reset done. Now pick on purpose.'); }
+  BR = null; $('#sheetRoot').innerHTML = ''; renderAll();
+}
+
+/* ---------- find me a book or movie ---------- */
+var PK = null, MOODS = ['light', 'funny', 'deep', 'thrilling', 'inspiring', 'cozy'];
+function pickById(id){ var all = PK_DATA.books.concat(PK_DATA.movies); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+function pickKind(id){ return id.charAt(0) === 'b' ? 'books' : 'movies'; }
+function isSaved(id){ return S.picks.saved.some(function(x){ return x.id === id; }); }
+function openPicker(kind){
+  PK = { kind:kind || 'books', mood:null, short:isLate(), cur:null };
+  nextPick(); renderPicker();
+}
+function nextPick(){
+  var list = PK_DATA[PK.kind], seen = S.picks.seen.slice(-12);
+  function match(useShort){ return list.filter(function(x){
+    if (PK.mood && x.mood.indexOf(PK.mood) < 0) return false;
+    if (useShort && x.len > (PK.kind === 'books' ? 250 : 110)) return false;
+    return true;
+  }); }
+  var pool = match(PK.short); PK.relaxed = false;
+  if (!pool.length && PK.short){ pool = match(false); PK.relaxed = true; }
+  if (!PK.mood && isLate()){ var calm = pool.filter(function(x){ return x.mood.indexOf('cozy') >= 0 || x.mood.indexOf('light') >= 0; }); if (calm.length) pool = calm; }
+  var fresh = pool.filter(function(x){ return seen.indexOf(x.id) < 0 && !isSaved(x.id) && (!PK.cur || x.id !== PK.cur.id); });
+  if (!fresh.length) fresh = pool.filter(function(x){ return !PK.cur || x.id !== PK.cur.id; });
+  PK.cur = fresh.length ? pick(fresh) : null;
+  if (PK.cur){ S.picks.seen.push(PK.cur.id); S.picks.seen = S.picks.seen.slice(-30); save(); }
+}
+function renderPicker(){
+  if (!PK) return;
+  var isBook = PK.kind === 'books', c = PK.cur;
+  var h = '<div class="sheet-back" data-act="pk-close-bg"><div class="sheet" role="dialog" aria-label="Find me something" style="--c:var(--read)">' +
+    '<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px">Find me something</h2>' +
+    '<button class="btn" style="min-height:34px;padding:6px 12px" data-act="pk-close">Close</button></div>' +
+    '<div class="seg2"><button class="chip' + (isBook ? ' on' : '') + '" data-act="pk-kind" data-val="books">Book</button><button class="chip' + (!isBook ? ' on' : '') + '" data-act="pk-kind" data-val="movies">Movie</button></div>' +
+    '<div class="chips">' + MOODS.map(function(m){ return '<button class="chip' + (PK.mood === m ? ' on' : '') + '" data-act="pk-mood" data-val="' + m + '">' + cap(m) + '</button>'; }).join('') +
+    '<button class="chip' + (PK.short ? ' on' : '') + '" data-act="pk-short">' + (isBook ? 'Short (under 250 pages)' : 'Under 2 hours') + '</button></div>';
+  if (c){
+    h += '<div class="pick-card"><div class="small muted">' + (isBook ? 'Read' : 'Watch') + '</div><div class="pt">' + esc(c.title) + '</div>' +
+      '<div class="pb">' + esc(c.by) + ' · ' + c.len + (isBook ? ' pages' : ' min') + ' · ' + c.mood.map(cap).join(', ') + '</div><div class="pl">' + esc(c.line) + '</div>' +
+      (PK.relaxed ? '<div class="tiny" style="margin-top:6px">No short ' + esc(PK.mood || '') + ' picks, so this one is longer.</div>' : '') +
+      '<div class="row"><button class="btn" data-act="pk-next">Another</button><button class="btn" data-act="pk-save"' + (isSaved(c.id) ? ' disabled' : '') + '>' + (isSaved(c.id) ? 'On your list' : 'Save to list') + '</button></div>' +
+      '<div class="row">' + (isBook ? '<button class="btn primary" data-act="pk-read">Start reading this</button>' : '') +
+      '<button class="btn' + (isBook ? '' : ' primary') + '" data-act="pk-find">' + (isBook ? 'Find a copy' : 'Where to watch') + '</button></div></div>';
+  } else h += '<div class="pick-card"><div class="muted">Nothing matches that combo. Try another mood.</div></div>';
+  var mine = S.picks.saved.filter(function(x){ return pickKind(x.id) === PK.kind; });
+  if (mine.length) h += '<h4 style="margin:16px 0 4px">Your list</h4><ul class="list">' + mine.map(function(x){ var it = pickById(x.id); return it ? '<li><span>' + esc(it.title) + '<br><span class="tiny">' + esc(it.by) + '</span></span><button class="small muted" data-act="pk-unsave" data-id="' + it.id + '">Remove</button></li>' : ''; }).join('') + '</ul>';
+  $('#sheetRoot').innerHTML = h + '</div></div>';
+}
+function closePicker(){ PK = null; $('#sheetRoot').innerHTML = ''; renderAll(); }
+function openExternal(url){ if (DEBUG) toast('Would open: ' + url.slice(0, 90)); window.__lastNav = url; if (!(DEBUG && localStorage.getItem('hub.dryRun') === '1')) window.open(url, '_blank'); }
 
 /* ---------- Sunday recap ---------- */
 function recapBoundary(){
@@ -810,7 +990,19 @@ function renderInsights(){
   h += '<div class="card"><h2 style="font-size:17px">Questions that work</h2>' + (bankIds.length ? '<ul class="list">' + bankIds.map(function(k){ return '<li><span>' + esc(all[k].text) + '</span><b>' + pct(all[k].r, all[k].n) + '%</b></li>'; }).join('') + '</ul>' : '<div class="small muted">Needs a few more check-ins.</div>') +
     '<div class="kv" style="margin-top:10px"><div><b>' + (src.ai.n ? pct(src.ai.r, src.ai.n) + '%' : 'n/a') + '</b><span>on-device redirect rate (' + src.ai.n + ')</span></div><div><b>' + (src.bank.n ? pct(src.bank.r, src.bank.n) + '%' : 'n/a') + '</b><span>bank redirect rate (' + src.bank.n + ')</span></div></div></div>';
   h += '<div class="card"><h2 style="font-size:17px">Captures</h2>' + (S.captures.length ? '<ul class="list">' + S.captures.slice().reverse().slice(0, 50).map(function(c){ return '<li><span>' + esc(c.text) + '<br><span class="tiny">' + esc(cap(c.kind)) + ' · ' + new Date(c.t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) + '</span></span></li>'; }).join('') + '</ul>' : '<div class="small muted">Ideas you save show up here.</div>') + '</div>';
-  h += '<div class="card"><h2 style="font-size:17px">Your data</h2><div class="small muted">It lives only in Safari on this phone. ' + (S.personal ? 'Personal settings loaded. ' : '') + '' + (S.lastExport ? 'Last backup: ' + new Date(S.lastExport).toLocaleDateString() + '.' : 'No backup yet.') + '</div>' +
+  var sk = streakInfo();
+  h += '<div class="card"><h2 style="font-size:17px">Streak</h2><div class="kv"><div><b>' + sk.cur + '</b><span>days under ' + budgetMin() + ' min' + (sk.todayOk ? ' (incl. today so far)' : '') + '</span></div><div><b>' + sk.best + '</b><span>best streak</span></div></div></div>';
+  var saved = S.picks.saved.map(function(x){ return pickById(x.id); }).filter(Boolean);
+  h += '<div class="card"><h2 style="font-size:17px">Your list</h2>' + (saved.length ? '<ul class="list">' + saved.map(function(it){ return '<li><span>' + esc(it.title) + '<br><span class="tiny">' + (pickKind(it.id) === 'books' ? 'Book · ' : 'Movie · ') + esc(it.by) + '</span></span><button class="small muted" data-act="pk-unsave" data-id="' + it.id + '">Remove</button></li>'; }).join('') + '</ul>' : '<div class="small muted">Books and movies you save from Find me something show up here.</div>') +
+    '<button class="btn full" style="margin-top:10px" data-act="pk-open">Find me something</button></div>';
+  h += '<div class="card" id="dataCard"><h2 style="font-size:17px">Your data</h2>' +
+    '<div class="small" style="margin-bottom:6px"><b>This copy: ' + (IS_APP ? 'Home Screen app' : 'Safari tab') + '</b></div>' +
+    '<div class="small muted">' + (IS_APP
+      ? 'iPhone gives the Home Screen app its own storage, separate from Safari. Your Hub Gate shortcut opens Safari, so opens counted there don\'t show up here. Fix: delete this icon, open the Hub in Safari, Share, Add to Home Screen, and turn <b>Open as Web App</b> off. Then the icon and the Gate share one set of data. Copy your data here first and merge it in Safari.'
+      : 'This is where your Hub Gate shortcut sends you, so keep your data here. For a Home Screen icon that shares this data, use Share, Add to Home Screen, and turn <b>Open as Web App</b> off.') + '</div>' +
+    '<div class="row"><button class="btn" data-act="sync-copy">Copy my data</button></div>' +
+    '<textarea id="syncBox" placeholder="Paste data from the other copy here" style="margin-top:8px"></textarea><button class="btn full" style="margin-top:8px" data-act="sync-merge">Merge pasted data</button>' +
+    '<div class="small muted" style="margin-top:10px">' + (S.personal ? 'Personal settings loaded. ' : '') + (S.lastExport ? 'Last backup: ' + new Date(S.lastExport).toLocaleDateString() + '.' : 'No backup yet.') + ' Importing a backup merges it in, nothing gets replaced.</div>' +
     '<div class="row"><button class="btn" data-act="import">Import file</button><button class="btn primary" data-act="export">Export JSON</button></div></div>';
   $('#insightsView').innerHTML = h;
 }
@@ -856,9 +1048,38 @@ function importText(txt){
       save(); applyPersonal(); renderAll(); toast('Personal settings loaded.'); return;
     }
     if (!o || !Array.isArray(o.events) || !Array.isArray(o.sessions)) throw new Error('bad');
-    if (S.events.length && !confirm('Replace the data on this phone with this backup?')) return;
-    var s = fresh(); for (var k in o) if (k !== 'exportedAt') s[k] = o[k]; S = s; save(); applyPersonal(); renderAll(); toast('Restored.');
+    var added = mergeIn(o); save(); applyPersonal(); renderAll(); toast(added ? 'Merged ' + added + ' new items.' : 'Already up to date.');
   }).catch(function(){ toast('That isn\'t a Hub settings or backup file.'); });
+}
+// Combine another copy's data with this one. Nothing is deleted; duplicates are skipped.
+function mergeIn(o){
+  var added = 0;
+  function union(key, idf){
+    var have = {}; (S[key] || []).forEach(function(x){ have[idf(x)] = 1; });
+    (o[key] || []).forEach(function(x){ var k = idf(x); if (!have[k]){ have[k] = 1; S[key].push(x); added++; } });
+  }
+  union('events', function(e){ return e.t + '|' + e.type + '|' + (e.app || ''); });
+  union('sessions', function(x){ return x.start + '|' + x.app; });
+  union('questionnaire', function(x){ return x.t; });
+  union('questionsShown', function(x){ return x.t + '|' + x.id; });
+  union('captures', function(x){ return x.t + '|' + x.text; });
+  S.events.sort(function(a, b){ return a.t - b.t; }); S.sessions.sort(function(a, b){ return a.start - b.start; });
+  S.questionnaire.sort(function(a, b){ return a.t - b.t; }); S.questionsShown.sort(function(a, b){ return a.t - b.t; });
+  for (var id in (o.moves || {})){ var a = S.moves[id] = S.moves[id] || {}, b = o.moves[id]; if ((b.lastDone || 0) > (a.lastDone || 0)) a.lastDone = b.lastDone; }
+  var op = (o.picks && o.picks.saved) || []; op.forEach(function(x){ if (!isSaved(x.id)){ S.picks.saved.push(x); added++; } });
+  if (!S.personal && o.personal) S.personal = o.personal;
+  if (o.firstSeen && (!S.firstSeen || o.firstSeen < S.firstSeen)) S.firstSeen = o.firstSeen;
+  if ((o.lastExport || 0) > (S.lastExport || 0)) S.lastExport = o.lastExport;
+  S.streakBest = Math.max(S.streakBest || 0, o.streakBest || 0);
+  var lq = latestQ(); if (lq && lq.answers.book){ S.book.title = lq.answers.book; if (lq.answers.page) S.book.page = lq.answers.page; }
+  if (o.settings && o.settings.budgetMin && !S.settings.budgetMin) S.settings.budgetMin = o.settings.budgetMin;
+  return added;
+}
+function copyForSync(){
+  var txt = JSON.stringify(Object.assign({}, S, { exportedAt:new Date(T()).toISOString() }));
+  function ok(){ toast('Copied. Open the other copy and paste it in Your data.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
+  function fallback(){ var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch(e){ toast('Copy failed. Use Export instead.'); } ta.remove(); }
 }
 $('#importFile').addEventListener('change', function(){
   var f = this.files[0]; if (!f) return;
@@ -871,8 +1092,10 @@ document.addEventListener('click', function(e){
   var el = e.target.closest('[data-act]'); if (!el) return;
   var act = el.dataset.act, v = el.dataset.val;
   switch (act){
-    case 'tab': document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b === el); });
-      var ins = el.dataset.tab === 'insights'; $('#hubView').hidden = ins; $('#insightsView').hidden = !ins; if (ins) renderInsights(); window.scrollTo(0, 0); onScroll(); break;
+    case 'tab': document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === el.dataset.tab); });
+      var ins = el.dataset.tab === 'insights'; $('#hubView').hidden = ins; $('#insightsView').hidden = !ins; if (ins) renderInsights(); window.scrollTo(0, 0); onScroll();
+      if (ins && !el.closest('.tabbar')){ var dc = $('#dataCard'); if (dc) setTimeout(function(){ dc.scrollIntoView({ behavior:'smooth', block:'start' }); }, 50); }
+      break;
     case 'range': IN_RANGE = v; renderInsights(); break;
     case 'move': runMove(el.dataset.id, 'card'); break;
     case 'dismiss': dismissMove(el.dataset.id); break;
@@ -910,6 +1133,25 @@ document.addEventListener('click', function(e){
     case 'recap-goal': $('#sheetRoot').innerHTML = ''; QN_FORCE = true; QN_OPEN = true; renderPinned(); setTimeout(function(){ var g = $('#qnGoal'); if (g){ g.scrollIntoView({ block:'center' }); g.focus(); } }, 50); break;
     case 'export': exportData(); break;
     case 'import': $('#importFile').click(); break;
+    case 'budget-edit': BUDGET_EDIT = true; renderToday(); break;
+    case 'budget-set': S.settings.budgetMin = +v; BUDGET_EDIT = false; save(); log('budget_set', null, { min:+v }); renderAll(); toast('Budget set to ' + v + ' min a day.'); break;
+    case 'split-ok': S.splitTipDone = true; save(); renderPinned(); break;
+    case 'sync-copy': copyForSync(); break;
+    case 'sync-merge': var sb = $('#syncBox'); if (sb && sb.value.trim()) importText(sb.value); else toast('Paste the data from the other copy first.'); break;
+    case 'br-stop': closeBreathe(true); break;
+    case 'pk-open': openPicker(); break;
+    case 'pk-close': closePicker(); break;
+    case 'pk-close-bg': if (e.target === el) closePicker(); break;
+    case 'pk-kind': PK.kind = v; PK.cur = null; nextPick(); renderPicker(); break;
+    case 'pk-mood': PK.mood = PK.mood === v ? null : v; nextPick(); renderPicker(); break;
+    case 'pk-short': PK.short = !PK.short; nextPick(); renderPicker(); break;
+    case 'pk-next': log('pick_skipped', null, { id:PK.cur && PK.cur.id }); nextPick(); renderPicker(); break;
+    case 'pk-save': if (PK.cur && !isSaved(PK.cur.id)){ S.picks.saved.push({ id:PK.cur.id, t:T() }); save(); log('pick_saved', null, { id:PK.cur.id }); toast('Saved to your list.'); } renderPicker(); break;
+    case 'pk-unsave': S.picks.saved = S.picks.saved.filter(function(x){ return x.id !== el.dataset.id; }); save(); if (PK) renderPicker(); if (!$('#insightsView').hidden) renderInsights(); break;
+    case 'pk-read': S.book = { title:PK.cur.title, page:1 }; save(); log('pick_started', null, { id:PK.cur.id }); toast('Now reading ' + PK.cur.title + '.'); closePicker(); break;
+    case 'pk-find': log('pick_find', null, { id:PK.cur.id });
+      openExternal(PK.kind === 'books' ? 'https://www.google.com/search?q=' + encodeURIComponent(PK.cur.title + ' ' + PK.cur.by + ' book')
+        : 'https://www.justwatch.com/us/search?q=' + encodeURIComponent(PK.cur.title)); break;
     case 'paste-load': var pb = $('#pasteBox'); if (pb && pb.value.trim()) importText(pb.value); else toast('Paste the settings text first.'); break;
   }
 });
@@ -1001,7 +1243,10 @@ startCheckin();
 renderAll();
 if (recapDue()) openRecap();
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
-window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank };
+window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn };
+// Offline support + ask the browser not to clear this data.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
 })();
 </script>
 </body>

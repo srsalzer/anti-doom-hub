@@ -26,13 +26,18 @@ window.HUB_CONFIG = {
   recapHour: 6,
   checkinWindowMin: 60,
 
+  // Daily scroll budget in estimated minutes. Over it, unlocks get the full hold + type steps.
+  dailyBudgetMin: 45,
+  budgetOptions: [20, 30, 45, 60, 90],
+
   // "What do you want more of?" chips, each linked to a move id.
   moreOf: [
     { label: 'Study', move: 'study' }, { label: 'Reading', move: 'read' }, { label: 'Gym', move: 'gym' },
     { label: 'Business ideas', move: 'idea' }, { label: 'Sleep', move: 'sleep' }, { label: 'Friends', move: 'friend' }
   ],
 
-  // Better moves. action.type: open | timer | log | capture. cat picks the color.
+  // Better moves. action.type: open | timer | log | capture | breathe | picker. cat picks the color.
+  // core: true keeps the move even when personal settings bring their own list of moves.
   // night: 'yes' (shown late, boosted after 10:30pm) or 'no' (pushed down after 10:30pm)
   // reasons / tags: boost with a one-line why when the latest scroll reason or content tag matches.
   moves: [
@@ -59,6 +64,14 @@ window.HUB_CONFIG = {
       action: { type: 'open', app: 'Messages' },
       tags: { friends: 'Talk to an actual friend instead.', memes: 'Send the meme to a friend, then stay there.' },
       nudge: 'Text a friend instead of watching strangers?' },
+    { id: 'breathe', title: 'Breathing reset', sub: 'One minute of box breathing', cat: 'calm', base: 3, night: 'yes', core: true,
+      action: { type: 'breathe', seconds: 64 },
+      reasons: { habit: 'On autopilot? One minute to reset.', fomo: 'FOMO passes. Breathe for a minute.', tired: 'Slow down before you decide.' },
+      nudge: 'One minute of breathing first?' },
+    { id: 'pick', title: 'Find me a book or movie', sub: 'Something better than the feed', cat: 'read', base: 3, night: 'yes', core: true,
+      action: { type: 'picker' },
+      reasons: { bored: 'Bored? Let it pick something good.', 'winding down': 'Wind down with something real.' },
+      nudge: 'Want a book or movie pick instead?' },
     { id: 'sleep', title: 'Sleep', sub: 'Phone on the charger, across the room', cat: 'sleep', base: 2, after: '23:30', night: 'yes',
       action: { type: 'log' },
       reasons: { tired: 'Tired means sleep, not feed.' },
