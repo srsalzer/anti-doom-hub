@@ -183,6 +183,8 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
 .pick-card .pb{font-size:14px;color:var(--text2);margin-top:2px}
 .pick-card .pl{margin-top:8px}
 .seg2{display:flex;gap:6px;margin-top:10px}
+.ai-badge{font-weight:700;background:linear-gradient(90deg,var(--h3),var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.ai-btn{border:1.5px solid transparent;background:linear-gradient(rgba(20,16,36,.9),rgba(20,16,36,.9)) padding-box,conic-gradient(from var(--hue),var(--h1),var(--h2),var(--h4),var(--h3),var(--h1)) border-box;animation:hueSpin 6s linear infinite}
 .seg2 .chip{flex:1;text-align:center}
 /* ---------- hypnotic layer ---------- */
 @property --hue{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -332,6 +334,7 @@ var FROM = (params.get('from') || '').toLowerCase() || null;
 if (FROM && !appById(FROM)) FROM = null;
 var CHECKIN = params.get('checkin') === '1';
 var RAWQ = params.get('q');
+var RAWPICK = params.get('pick');
 var VISIT = FROM ? 'v' + T() : null;
 var passIssued = false, visitWon = false, abandonLogged = false;
 if (FROM) log('redirect_shown', FROM, { visit:VISIT, checkin:CHECKIN });
@@ -566,7 +569,11 @@ var place;
 function placeOfDay(){ var n = Math.floor((dayStart(T()) - new Date(2026, 0, 1).getTime()) / DAY); return C.places[((n % C.places.length) + C.places.length) % C.places.length]; }
 function setBackground(){
   place = placeOfDay();
-  var bg = $('#bg'), grad = 'linear-gradient(160deg,' + place.g[0] + ',' + place.g[1] + ')';
+  // Layered fallback so it never looks like one flat color, even before the photo loads or when offline.
+  var bg = $('#bg'), grad = 'radial-gradient(ellipse at 15% 10%,color-mix(in srgb,var(--h1) 55%,transparent),transparent 55%),' +
+    'radial-gradient(ellipse at 90% 35%,color-mix(in srgb,var(--h2) 45%,transparent),transparent 50%),' +
+    'radial-gradient(ellipse at 40% 95%,color-mix(in srgb,var(--h3) 40%,transparent),transparent 55%),' +
+    'linear-gradient(160deg,' + place.g[0] + ',' + place.g[1] + ')';
   bg.style.backgroundImage = grad;
   var url = 'https://images.unsplash.com/photo-' + place.photo + '?w=1200&q=75&auto=format&fit=crop';
   var img = new Image();
@@ -866,12 +873,56 @@ function closeBreathe(cancelled){
 
 /* ---------- find me a book or movie ---------- */
 var PK = null, MOODS = ['light', 'funny', 'deep', 'thrilling', 'inspiring', 'cozy'];
-function pickById(id){ var all = PK_DATA.books.concat(PK_DATA.movies); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
-function pickKind(id){ return id.charAt(0) === 'b' ? 'books' : 'movies'; }
+function pickById(id){
+  var all = PK_DATA.books.concat(PK_DATA.movies), i;
+  for (i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+  for (i = 0; i < S.picks.saved.length; i++) if (S.picks.saved[i].id === id && S.picks.saved[i].item) return S.picks.saved[i].item;
+  if (PK && PK.cur && PK.cur.id === id) return PK.cur;
+  return null;
+}
+function pickKind(id){ var it = pickById(id); return it && it.kind ? it.kind : id.charAt(0) === 'b' ? 'books' : 'movies'; }
+
+/* on-device AI picks: the Hub Pick shortcut runs Apple's on-device model on this prompt and reopens the Hub with ?pick= */
+function aiPrompt(kind){
+  var book = kind === 'books', tb = timeBucket(now());
+  var avoid = S.picks.saved.map(function(x){ var it = pickById(x.id); return it && it.title; })
+    .concat((S.picks.aiSeen || []).slice(-15), [S.book.title]).filter(function(t){ return t && t !== 'your book'; });
+  var liked = S.picks.saved.map(function(x){ var it = pickById(x.id); return it && pickKind(x.id) === kind ? it.title : null; }).filter(Boolean).slice(-6);
+  var p = 'Recommend one ' + (book ? 'book' : 'movie') + ' for someone who is trying to spend less time scrolling.';
+  if (PK.mood) p += ' Mood: ' + PK.mood + '.';
+  if (PK.short) p += book ? ' Under 250 pages.' : ' Under 2 hours.';
+  p += ' It is ' + tb + '.';
+  if (liked.length) p += ' They liked: ' + liked.join('; ') + '.';
+  if (avoid.length) p += ' Do not suggest any of: ' + avoid.slice(-20).join('; ') + '.';
+  p += ' Pick something real and less obvious. Variety seed ' + Math.floor(Math.random() * 9000 + 1000) + '.';
+  p += ' Reply with one line only, in exactly this format: Title | ' + (book ? 'Author' : 'Year') + ' | ' + (book ? 'Pages' : 'Minutes') + ' as a number | Why it fits, under 15 words';
+  return p.replace(/\s+/g, ' ');
+}
+function askAI(){
+  S.picks.pending = { kind:PK.kind, mood:PK.mood, short:PK.short, t:T() }; save();
+  log('pick_ai_asked', null, { kind:PK.kind });
+  go(shortcut('Hub Pick', aiPrompt(PK.kind)));
+}
+function parseAIPick(raw){
+  var line = String(raw || '').split(/\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.indexOf('|') > 0; })[0];
+  if (!line) return null;
+  var f = line.replace(/^[-*\d.\s"]+/, '').split('|').map(function(x){ return x.replace(/["*_]/g, '').trim(); });
+  if (!f[0] || f[0].length > 90) return null;
+  var pend = S.picks.pending || {}, kind = pend.kind || 'books', n = parseInt(String(f[2] || '').replace(/[^\d]/g, ''), 10);
+  return { id:'ai' + Date.now().toString(36), ai:true, kind:kind, title:f[0], by:f[1] || '', len:isFinite(n) ? n : null,
+    mood:pend.mood ? [pend.mood] : [], line:(f[3] || f.slice(3).join(' ') || '').slice(0, 140) };
+}
 function isSaved(id){ return S.picks.saved.some(function(x){ return x.id === id; }); }
 function openPicker(kind){
   PK = { kind:kind || 'books', mood:null, short:isLate(), cur:null };
   nextPick(); renderPicker();
+}
+function openAIPick(item){
+  var pend = S.picks.pending || {};
+  PK = { kind:item.kind, mood:pend.mood || null, short:!!pend.short, cur:item };
+  S.picks.aiSeen = (S.picks.aiSeen || []).concat([item.title]).slice(-30); S.picks.pending = null; save();
+  log('pick_ai_shown', null, { title:item.title });
+  renderPicker();
 }
 function nextPick(){
   var list = PK_DATA[PK.kind], seen = S.picks.seen.slice(-12);
@@ -898,13 +949,15 @@ function renderPicker(){
     '<div class="chips">' + MOODS.map(function(m){ return '<button class="chip' + (PK.mood === m ? ' on' : '') + '" data-act="pk-mood" data-val="' + m + '">' + cap(m) + '</button>'; }).join('') +
     '<button class="chip' + (PK.short ? ' on' : '') + '" data-act="pk-short">' + (isBook ? 'Short (under 250 pages)' : 'Under 2 hours') + '</button></div>';
   if (c){
-    h += '<div class="pick-card"><div class="small muted">' + (isBook ? 'Read' : 'Watch') + '</div><div class="pt">' + esc(c.title) + '</div>' +
-      '<div class="pb">' + esc(c.by) + ' · ' + c.len + (isBook ? ' pages' : ' min') + ' · ' + c.mood.map(cap).join(', ') + '</div><div class="pl">' + esc(c.line) + '</div>' +
+    h += '<div class="pick-card"><div class="small muted">' + (c.ai ? '<span class="ai-badge">✦ On-device AI pick</span>' : (isBook ? 'Read' : 'Watch')) + '</div><div class="pt">' + esc(c.title) + '</div>' +
+      '<div class="pb">' + [esc(c.by), c.len ? c.len + (isBook ? ' pages' : ' min') : '', c.mood.map(cap).join(', ')].filter(Boolean).join(' · ') + '</div><div class="pl">' + esc(c.line) + '</div>' +
       (PK.relaxed ? '<div class="tiny" style="margin-top:6px">No short ' + esc(PK.mood || '') + ' picks, so this one is longer.</div>' : '') +
       '<div class="row"><button class="btn" data-act="pk-next">Another</button><button class="btn" data-act="pk-save"' + (isSaved(c.id) ? ' disabled' : '') + '>' + (isSaved(c.id) ? 'On your list' : 'Save to list') + '</button></div>' +
       '<div class="row">' + (isBook ? '<button class="btn primary" data-act="pk-read">Start reading this</button>' : '') +
       '<button class="btn' + (isBook ? '' : ' primary') + '" data-act="pk-find">' + (isBook ? 'Find a copy' : 'Where to watch') + '</button></div></div>';
   } else h += '<div class="pick-card"><div class="muted">Nothing matches that combo. Try another mood.</div></div>';
+  h += '<button class="btn full ai-btn" style="margin-top:10px" data-act="pk-ai">✦ Ask on-device AI for something new</button>' +
+    '<div class="tiny" style="margin-top:6px;text-align:center">Uses your Hub Pick shortcut and Apple Intelligence on this phone. Nothing leaves the device.</div>';
   var mine = S.picks.saved.filter(function(x){ return pickKind(x.id) === PK.kind; });
   if (mine.length) h += '<h4 style="margin:16px 0 4px">Your list</h4><ul class="list">' + mine.map(function(x){ var it = pickById(x.id); return it ? '<li><span>' + esc(it.title) + '<br><span class="tiny">' + esc(it.by) + '</span></span><button class="small muted" data-act="pk-unsave" data-id="' + it.id + '">Remove</button></li>' : ''; }).join('') + '</ul>';
   $('#sheetRoot').innerHTML = h + '</div></div>';
@@ -1140,13 +1193,14 @@ document.addEventListener('click', function(e){
     case 'sync-merge': var sb = $('#syncBox'); if (sb && sb.value.trim()) importText(sb.value); else toast('Paste the data from the other copy first.'); break;
     case 'br-stop': closeBreathe(true); break;
     case 'pk-open': openPicker(); break;
+    case 'pk-ai': askAI(); break;
     case 'pk-close': closePicker(); break;
     case 'pk-close-bg': if (e.target === el) closePicker(); break;
     case 'pk-kind': PK.kind = v; PK.cur = null; nextPick(); renderPicker(); break;
     case 'pk-mood': PK.mood = PK.mood === v ? null : v; nextPick(); renderPicker(); break;
     case 'pk-short': PK.short = !PK.short; nextPick(); renderPicker(); break;
     case 'pk-next': log('pick_skipped', null, { id:PK.cur && PK.cur.id }); nextPick(); renderPicker(); break;
-    case 'pk-save': if (PK.cur && !isSaved(PK.cur.id)){ S.picks.saved.push({ id:PK.cur.id, t:T() }); save(); log('pick_saved', null, { id:PK.cur.id }); toast('Saved to your list.'); } renderPicker(); break;
+    case 'pk-save': if (PK.cur && !isSaved(PK.cur.id)){ S.picks.saved.push(PK.cur.ai ? { id:PK.cur.id, t:T(), item:PK.cur } : { id:PK.cur.id, t:T() }); save(); log('pick_saved', null, { id:PK.cur.id }); toast('Saved to your list.'); } renderPicker(); break;
     case 'pk-unsave': S.picks.saved = S.picks.saved.filter(function(x){ return x.id !== el.dataset.id; }); save(); if (PK) renderPicker(); if (!$('#insightsView').hidden) renderInsights(); break;
     case 'pk-read': S.book = { title:PK.cur.title, page:1 }; save(); log('pick_started', null, { id:PK.cur.id }); toast('Now reading ' + PK.cur.title + '.'); closePicker(); break;
     case 'pk-find': log('pick_find', null, { id:PK.cur.id });
@@ -1241,7 +1295,8 @@ function renderAll(){
 setBackground();
 startCheckin();
 renderAll();
-if (recapDue()) openRecap();
+if (RAWPICK){ var aip = parseAIPick(RAWPICK); if (aip) openAIPick(aip); else toast('The AI answer came back in a format the Hub could not read. Try again.'); }
+else if (recapDue()) openRecap();
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
 window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn };
 // Offline support + ask the browser not to clear this data.
