@@ -20,6 +20,8 @@ window.HUB_CONFIG = {
   chillPasses: [15, 10, 5],
   questionnaireEveryDays: 3,
   lateNight: { start: '00:00', end: '06:00', passMax: 5 },
+  // From this time until lateNight.end, the Hub shows a wind-down card (and plans tomorrow's first move).
+  windDown: '23:00',
   backupEveryDays: 14,
   recapDay: 0,
   recapHour: 6,

@@ -120,7 +120,7 @@ label.f{display:block;font-size:14px;font-weight:600;color:var(--text2);margin:1
 /* Tab bar */
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);display:flex;gap:4px;padding:5px;border-radius:999px;
   background:rgba(30,32,40,.55);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);z-index:20}
-.tabbar button{padding:10px 22px;border-radius:999px;font-weight:600;font-size:15px;color:var(--text2)}
+.tabbar button{padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;color:var(--text2)}
 .tabbar button.on{background:rgba(255,255,255,.9);color:#111}
 
 /* Sheet */
@@ -217,6 +217,41 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
 @keyframes ripple{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
 .pick-card{background:linear-gradient(140deg,color-mix(in srgb,var(--h1) 22%,transparent),color-mix(in srgb,var(--h2) 14%,transparent) 60%,color-mix(in srgb,var(--h3) 16%,transparent))}
 .chip.on{background:linear-gradient(120deg,#fff,color-mix(in srgb,var(--h3) 25%,#fff))}
+/* ---------- data tab ---------- */
+.chart{position:relative;margin-top:12px}
+.chart .bars{height:120px;margin-top:0}
+.chart .bars i{background:var(--read);cursor:pointer}
+.chart .bars i.over{background:var(--gym)}
+.chart .bars i.sel{outline:2px solid #fff;outline-offset:1px}
+.bline{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.6);pointer-events:none}
+.bline span{position:absolute;right:0;top:-17px;font-size:10px;color:var(--text2)}
+.delta{font-size:12px;font-weight:700;margin-left:4px}
+.delta.good{color:var(--read)} .delta.bad{color:var(--gym)}
+.heat{display:grid;grid-template-columns:16px repeat(24,1fr);gap:2px;margin-top:10px;font-size:10px;color:var(--text3)}
+.heat i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.06)}
+.heat span{display:grid;place-items:center}
+.heat-x{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin:4px 0 0 18px}
+.hist-day{font-size:12px;font-weight:700;color:var(--text2);margin:14px 0 0;text-transform:uppercase;letter-spacing:.5px}
+.hist li{align-items:flex-start}
+.hist .tm{flex:none;width:64px;font-size:13px;color:var(--text3);font-variant-numeric:tabular-nums;padding-top:2px}
+.hist .bd{flex:1;min-width:0;word-wrap:break-word}
+.hist .dt{font-size:12px;color:var(--text2)}
+.hist .ed{flex:none;font-size:13px;color:var(--study);font-weight:600;padding:2px 0 2px 6px}
+.wk li{align-items:center}
+.wk li>*{white-space:nowrap}
+.wk .lb{flex:none;width:76px;font-size:14px}
+.wk .hb{flex:1;min-width:30px}
+.wk b{flex:none;width:66px;text-align:right;font-size:14px}
+.wk .rt{flex:none;width:36px;text-align:right;font-size:12px;color:var(--text2)}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);margin-right:7px;vertical-align:1px}
+.sdot.ok{background:var(--read);box-shadow:0 0 8px var(--read)}
+details.sc{border-bottom:1px solid var(--stroke);padding:12px 0}
+details.sc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+details.sc summary::-webkit-details-marker{display:none}
+details.sc ol,.setup-ol{margin:8px 0 6px;padding-left:20px;font-size:14px;line-height:1.5}
+details.sc li,.setup-ol li{margin:6px 0}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.sheet h3.sub{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:22px 0 4px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -233,25 +268,29 @@ body.late .sheet.full{background:rgba(26,20,16,.95)}
   <h2 class="section-title" id="movesTitle">Better moves</h2>
   <div id="moves"></div>
   <div id="capture"></div>
-  <p class="limits">Phase 1 can't force-close an app or count reels. Reels are estimated from time (about 3 a minute on Reels). Real kick-out and real tracking come in Phase 2.</p>
+  <p class="limits">The Hub can't force-close an app or count reels. With the Close automation set up (Data › iPhone setup), minutes are real. Without it, they're estimated from your passes. Reels are estimated from time (about 3 a minute on Reels).</p>
   <section class="zone" id="zone"></section>
   <p class="tiny" id="credit" style="margin:30px 6px 0"></p>
 </div>
 
 <div class="wrap" id="insightsView" hidden></div>
 
+<div class="wrap" id="dataView" hidden></div>
+
 <nav class="tabbar">
   <button data-act="tab" data-tab="hub" class="on">Hub</button>
   <button data-act="tab" data-tab="insights">Insights</button>
+  <button data-act="tab" data-tab="data">Data</button>
 </nav>
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
 <div id="dbgRoot"></div>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="importFile" accept="application/json,.json,text/csv,.csv,text/plain,.txt" hidden>
 
 <script src="config.js"></script>
 <script src="questions.js"></script>
 <script src="picks.js"></script>
+<script src="shortcuts.js"></script>
 <script>
 (function(){
 'use strict';
@@ -296,7 +335,8 @@ var memStore = null;
 function fresh(){
   return { v:1, settings:{}, book:{ title:C.book.title, page:C.book.page }, lastExport:null, lastRecapWeek:null,
     events:[], sessions:[], questionnaire:[], questionsShown:[], moves:{}, captures:[], firstSeen:null,
-    picks:{ saved:[], seen:[] }, streakBest:0, splitTipDone:false };
+    picks:{ saved:[], seen:[] }, streakBest:0, splitTipDone:false,
+    log:[], syncs:[], deleted:{} };
 }
 function load(){
   var raw = null;
@@ -305,6 +345,8 @@ function load(){
   if (raw) { try { var o = JSON.parse(raw); for (var k in o) s[k] = o[k]; } catch(e){} }
   if (!s.picks || !Array.isArray(s.picks.saved)) s.picks = { saved:[], seen:[] };
   if (!s.settings) s.settings = {};
+  ['log', 'syncs', 'captures', 'questionnaire', 'questionsShown'].forEach(function(k){ if (!Array.isArray(s[k])) s[k] = []; });
+  if (!s.deleted || typeof s.deleted !== 'object') s.deleted = {};
   return s;
 }
 var S = load();
@@ -324,7 +366,7 @@ if (!S.migrated.dropTikTokX){
 function applyPersonal(){
   var P = S.personal || {};
   C = JSON.parse(BASE);
-  ['name','finals','finalsEnd','moves','moreOf','apps','lateNight','passMinutes','passOptions','chillPasses'].forEach(function(k){ if (P[k] !== undefined) C[k] = P[k]; });
+  ['name','finals','finalsEnd','moves','moreOf','apps','lateNight','passMinutes','passOptions','chillPasses','windDown'].forEach(function(k){ if (P[k] !== undefined) C[k] = P[k]; });
   if (!Array.isArray(S.apps)) C.apps = (C.apps || []).filter(notRetired);
   QB = (window.HUB_QUESTIONS || []).concat(P.questions || []);
   // Built-in moves marked core stay available even when personal settings bring their own list.
@@ -350,17 +392,145 @@ function addApp(id, name){
 }
 function removeApp(id){ var a = storedApp(id); if (a){ a.removed = true; save(); applyPersonal(); } }
 function renameApp(id, name){ var a = storedApp(id); name = String(name || '').trim(); if (a && name){ a.name = name; a.letter = lettersFor(name); save(); applyPersonal(); } }
-function save(){
-  var cut = T() - 120 * DAY;
+// History is kept for a year. Derived numbers are cached until the next save.
+var KEEP_DAYS = 365, CACHE = {};
+function trimOld(days){
+  var cut = T() - days * DAY, qcut = T() - Math.min(days, 180) * DAY;
   S.events = S.events.filter(function(e){ return e.t > cut; });
-  S.questionsShown = S.questionsShown.filter(function(e){ return e.t > cut; });
+  S.questionsShown = S.questionsShown.filter(function(e){ return e.t > qcut; });
   S.sessions = S.sessions.filter(function(e){ return e.start > cut; });
+  S.log = S.log.filter(function(r){ return r.t > cut; });
+}
+function save(){
+  trimOld(KEEP_DAYS); CACHE = {};
   var raw = JSON.stringify(S);
-  try { localStorage.setItem(KEY, raw); } catch(e){ memStore = raw; }
+  try { localStorage.setItem(KEY, raw); memStore = null; }
+  catch(e){
+    // Storage full: keep the last 6 months and say so, instead of quietly losing new data.
+    if (e && (e.name === 'QuotaExceededError' || e.code === 22) && !save.trimmed){
+      save.trimmed = true; trimOld(180); raw = JSON.stringify(S);
+      try { localStorage.setItem(KEY, raw); setTimeout(function(){ toast('Storage was full. Kept the last 6 months. Export a backup.'); }, 0); return; } catch(e2){}
+    }
+    memStore = raw;
+  }
 }
 function log(type, app, data){ S.events.push({ t:T(), type:type, app:app || null, data:data || {} }); save(); }
 
+/* ---------- shortcut log: lines the iOS shortcuts write (time,event,app,value) ---------- */
+// Hub Log appends lines to iCloud Drive/Shortcuts/Hub/pending.csv. Hub Gate and Hub Sync send them here in #ingest=.
+// The same reader takes hub-log.csv, Hub CSV exports, or any CSV with a time and app column.
+var EV_ALIAS = { opened:'open', 'app opened':'open', 'is opened':'open', closed:'close', 'app closed':'close', 'is closed':'close',
+  unlock:'pass', unlocked:'pass', 'wind-down':'winddown', 'wind down':'winddown', bedtime:'winddown', used:'usage', session:'usage', screentime:'usage' };
+var APP_EV = { open:1, close:1, pass:1, usage:1 };
+var MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+function logKey(r){ return r.t + '|' + r.ev + '|' + (r.app || '') + '|' + (r.val || ''); }
+function byT(a, b){ return a.t - b.t; }
+function parseCSV(txt){
+  var rows = [], row = [], f = '', q = false, i, c;
+  txt = String(txt).replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  for (i = 0; i < txt.length; i++){
+    c = txt[i];
+    if (q){ if (c === '"'){ if (txt[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"' && f === '') q = true;
+    else if (c === ','){ row.push(f); f = ''; }
+    else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return x.trim(); }); });
+}
+function hour12(h, ap){ if (!ap) return h; return ap.charAt(0).toLowerCase() === 'p' ? (h % 12) + 12 : h % 12; }
+// Shortcuts can write dates many ways. ISO 8601 is what the guide asks for; the rest are common fallbacks.
+function parseTime(s){
+  s = String(s == null ? '' : s).trim().replace(/^"|"$/g, '').replace(/[\u202f\u00a0]/g, ' ').replace(/\s+at\s+/i, ' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return NaN;
+  if (/^\d{13}$/.test(s)) return +s;
+  if (/^\d{10}(\.\d+)?$/.test(s)) return Math.round(+s * 1000);
+  s = s.replace(/(T\d\d:\d\d(?::\d\d(?:\.\d+)?)?) (\d\d:?\d\d)$/, '$1+$2'); // a "+" that a URL turned into a space
+  var m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d?):(\d\d)(?::(\d\d))?(?:\.\d+)?)? ?(Z|[+-]\d\d:?\d\d)?$/i);
+  if (m){
+    var y = +m[1], mo = +m[2] - 1, d = +m[3], hh = +(m[4] || 0), mi = +(m[5] || 0), ss = +(m[6] || 0);
+    if (!m[7]) return new Date(y, mo, d, hh, mi, ss).getTime();
+    var off = 0; if (m[7].toUpperCase() !== 'Z'){ var o = m[7].replace(':', ''); off = (o.charAt(0) === '-' ? -1 : 1) * (+o.slice(1, 3) * 60 + +o.slice(3, 5)); }
+    return Date.UTC(y, mo, d, hh, mi, ss) - off * MIN;
+  }
+  var tm = '(?: (\\d{1,2}):(\\d\\d)(?::(\\d\\d))? ?([ap]\\.?m\\.?)?)?$';
+  m = s.match(new RegExp('^(\\d{1,2})[/.](\\d{1,2})[/.](\\d{2,4})' + tm, 'i'));
+  if (m){ var yy = +m[3]; if (yy < 100) yy += 2000; return new Date(yy, +m[1] - 1, +m[2], hour12(+(m[4] || 0), m[7]), +(m[5] || 0), +(m[6] || 0)).getTime(); }
+  m = s.match(new RegExp('^(?:[a-z]+ )?([a-z]{3})[a-z]*\\.? (\\d{1,2}) (\\d{4})' + tm, 'i'));
+  if (m && MON[m[1].toLowerCase()] != null) return new Date(+m[3], MON[m[1].toLowerCase()], +m[2], hour12(+(m[4] || 0), m[7]), +(m[5] || 0), +(m[6] || 0)).getTime();
+  m = s.match(new RegExp('^(?:[a-z]+ )?(\\d{1,2}) ([a-z]{3})[a-z]*\\.? (\\d{4})' + tm, 'i'));
+  if (m && MON[m[2].toLowerCase()] != null) return new Date(+m[3], MON[m[2].toLowerCase()], +m[1], hour12(+(m[4] || 0), m[7]), +(m[5] || 0), +(m[6] || 0)).getTime();
+  var t = Date.parse(s);
+  return isFinite(t) ? t : NaN;
+}
+function rowsFromCSV(txt){
+  var rows = parseCSV(txt), out = [], bad = 0;
+  if (!rows.length) return { kind:'log', rows:out, bad:0 };
+  var h = rows[0].map(function(x){ return x.trim().toLowerCase(); });
+  if (h[0] === 'time' && h[1] === 'local_time' && h[2] === 'type') return { kind:'export', rows:rows.slice(1), bad:0 };
+  var named = h.some(function(x){ return /^(time|date|timestamp|datetime|date time|when|event|type|action|app|app name|application)$/.test(x); });
+  var m = { time:0, ev:1, app:2, val:3 }, sec = false;
+  if (named){
+    m = {};
+    h.forEach(function(x, i){
+      if (m.time == null && /time|stamp|when/.test(x) && !/zone/.test(x)) m.time = i;
+      else if (m.date == null && /date|day/.test(x)) m.date = i;
+      else if (m.ev == null && /event|type|action|kind/.test(x)) m.ev = i;
+      else if (m.app == null && /app/.test(x)) m.app = i;
+      else if (m.val == null && /min|value|dur|length|note|label|sec/.test(x)){ m.val = i; sec = /sec/.test(x); }
+    });
+    rows = rows.slice(1);
+  }
+  rows.forEach(function(r){
+    var ts = m.time != null ? String(r[m.time] || '').trim() : '', t = /^\d{1,2}:\d\d/.test(ts) ? NaN : parseTime(ts);
+    if (!isFinite(t) && m.date != null) t = parseTime(String(r[m.date] || '') + (ts ? ' ' + ts : ''));
+    if (!isFinite(t)){ bad++; return; }
+    var val = m.val == null ? '' : (named ? String(r[m.val] || '') : r.slice(m.val).join(',')).trim();
+    var ev = m.ev != null ? String(r[m.ev] || '').trim().toLowerCase() : '';
+    ev = EV_ALIAS[ev] || ev.replace(/[^a-z_-]/g, '');
+    if (!ev) ev = val ? 'usage' : 'open';
+    if (sec && val) val = String(Math.round(parseFloat(val) / 6) / 10);
+    var app = m.app != null ? String(r[m.app] || '').trim() : '';
+    app = APP_EV[ev] ? appSlug(app) : app.slice(0, 40);
+    if (APP_EV[ev] && !app){ bad++; return; }
+    out.push({ t:t, ev:ev, app:app || null, val:val.slice(0, 80) });
+  });
+  return { kind:'log', rows:out, bad:bad };
+}
+function nearSession(app, t){ for (var i = 0; i < S.sessions.length; i++){ var s = S.sessions[i]; if (s.app === app && Math.abs(s.start - t) < 3 * MIN) return s; } return null; }
+// A pass line with no matching session here means the pass came from the other copy (or before an update): add it.
+function sessionFromPass(r){
+  if (nearSession(r.app, r.t) || S.deleted[r.t + '|' + r.app]) return false;
+  var mins = parseFloat(r.val); if (!(mins > 0)) mins = C.passMinutes;
+  S.sessions.push({ app:r.app, start:r.t, passMin:mins, tag:null, reelsEst:Math.round(mins * appById(r.app).reelsPerMin), lateNight:isLate(new Date(r.t)), src:'shortcut' });
+  return true;
+}
+function ingestRows(rows, source){
+  var have = {}, added = 0, made = 0;
+  S.log.forEach(function(r){ have[logKey(r)] = 1; });
+  rows.forEach(function(r){
+    var k = logKey(r); if (have[k]) return;
+    have[k] = 1; S.log.push(r); added++;
+    if (r.ev === 'pass' && r.app && sessionFromPass(r)) made++;
+  });
+  S.log.sort(byT); S.sessions.sort(function(a, b){ return a.start - b.start; });
+  S.syncs.push({ t:T(), rows:rows.length, added:added, source:source || 'shortcut' }); S.syncs = S.syncs.slice(-30);
+  if (added) log('sync', null, { added:added, sessions:made, source:source || 'shortcut' }); else save();
+  return { added:added, sessions:made, total:rows.length };
+}
+
 /* ---------- URL params ---------- */
+// Big payloads (#ingest) ride in the fragment, which never goes to the server.
+function hashParam(k){
+  var m = location.hash.match(new RegExp('[#&]' + k + '=([^&]*)')); if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch(e){ try { return unescape(m[1]); } catch(e2){ return null; } }
+}
+var RAWINGEST = hashParam('ingest') || params.get('ingest'), INGESTED = null;
+var WD_FORCE = params.get('winddown') === '1', BACKUP_OPEN = params.get('backup') === '1', BACKEDUP = params.get('backedup') === '1';
+var SYNCED = params.get('synced') === '1', OPEN_TAB = params.get('tab');
+if (RAWINGEST){ try { var pr = rowsFromCSV(RAWINGEST); if (pr.rows.length) INGESTED = ingestRows(pr.rows, 'shortcut'); } catch(e){} }
+if (BACKEDUP){ S.lastExport = T(); S.lastShortcutBackup = T(); log('export', null, { via:'shortcut' }); }
 var FROM = appSlug(params.get('from')) || null, AUTO_ADDED = null;
 if (FROM && !C.apps.some(function(a){ return a.id === FROM; })){ var wasKnown = !!storedApp(FROM); addApp(FROM); AUTO_ADDED = wasKnown ? 'back' : 'new'; }
 var CHECKIN = params.get('checkin') === '1';
@@ -384,13 +554,62 @@ function today0(){ return dayStart(T()); }
 function opensToday(){ return evIn('redirect_shown', today0()).length; }
 function passesToday(){ return evIn('unlock_passed', today0()).length; }
 function sessionsIn(a, b){ return S.sessions.filter(function(s){ return s.start >= a && s.start < (b || Infinity); }); }
-function sessMin(s){ return Math.max(0, Math.min(s.passMin, (T() - s.start) / MIN)); }
+/* ---------- real minutes: open and close lines from the shortcuts ---------- */
+function sKey(s){ return s.start + '|' + s.app; }
+function usageIntervals(){
+  if (CACHE.u) return CACHE.u;
+  var open = {}, out = [];
+  S.log.forEach(function(r){
+    if (!r.app) return;
+    if (r.ev === 'usage'){ var m = parseFloat(r.val); if (m > 0 && m < 600) out.push({ app:r.app, a:r.t, b:r.t + m * MIN }); return; }
+    if (r.ev === 'open') open[r.app] = r.t;
+    else if (r.ev === 'close' && open[r.app] != null){ var d = r.t - open[r.app]; if (d >= 0 && d < 4 * HOUR) out.push({ app:r.app, a:open[r.app], b:r.t }); open[r.app] = null; }
+  });
+  return (CACHE.u = out);
+}
+// Each tracked stretch of app time goes to the pass it happened in. Stretches outside any pass count as unplanned minutes.
+function attribution(){
+  if (CACHE.at) return CACHE.at;
+  var byApp = {}, real = {}, leaks = [];
+  S.sessions.forEach(function(s){ (byApp[s.app] = byApp[s.app] || []).push(s); });
+  usageIntervals().forEach(function(iv){
+    var list = byApp[iv.app] || [], hit = null, m = (iv.b - iv.a) / MIN;
+    for (var j = list.length - 1; j >= 0; j--){
+      var s = list[j]; if (s.start - MIN > iv.a) continue;
+      var nx = list[j + 1], end = Math.min(nx ? nx.start - MIN : Infinity, s.start + (s.passMin + 90) * MIN);
+      if (iv.a < end) hit = s;
+      break;
+    }
+    if (hit){ var k = sKey(hit); real[k] = (real[k] || 0) + m; }
+    else if (m >= 1) leaks.push({ app:iv.app, t:iv.a, min:m });
+  });
+  return (CACHE.at = { real:real, leaks:leaks });
+}
+function realMin(s){ var r = attribution().real[sKey(s)]; return r == null ? null : r; }
+function passActive(s){ return T() < s.start + s.passMin * MIN; }
+function isTracked(s){ return s.manualMin == null && !passActive(s) && realMin(s) != null; }
+// Minutes for one pass: your own correction first, then tracked minutes once the pass is over, else the estimate.
+function sessMin(s){
+  if (s.manualMin != null) return +s.manualMin;
+  var r = passActive(s) ? null : realMin(s);
+  return r != null ? r : Math.max(0, Math.min(s.passMin, (T() - s.start) / MIN));
+}
+function leakMin(a, b){ return attribution().leaks.reduce(function(x, l){ return x + (l.t >= a && l.t < b ? l.min : 0); }, 0); }
+function trackingOn(){ if (CACHE.tr == null) CACHE.tr = S.log.some(function(r){ return r.ev === 'close' && T() - r.t < 7 * DAY; }); return CACHE.tr; }
 function sessReels(s){ var f = s.passMin ? sessMin(s) / s.passMin : 1; return (s.reelsEst || 0) * (s.reelsEdited ? 1 : f); }
 function sumMin(list){ return Math.round(list.reduce(function(a, s){ return a + sessMin(s); }, 0)); }
 function sumReels(list){ return Math.round(list.reduce(function(a, s){ return a + sessReels(s); }, 0)); }
 /* ---------- daily budget + streaks ---------- */
 function budgetMin(){ return +S.settings.budgetMin || C.dailyBudgetMin || 45; }
-function minDay(d0){ return sumMin(sessionsIn(d0, d0 + DAY)); }
+function dayMinutesMap(){
+  var k = Math.floor(T() / MIN); if (CACHE.dm && CACHE.dmk === k) return CACHE.dm;
+  var m = {};
+  S.sessions.forEach(function(s){ var d = dayKey(s.start); m[d] = (m[d] || 0) + sessMin(s); });
+  attribution().leaks.forEach(function(l){ var d = dayKey(l.t); m[d] = (m[d] || 0) + l.min; });
+  CACHE.dmk = k; return (CACHE.dm = m);
+}
+// d0 is a midnight; +12h keeps the right day across daylight-saving changes.
+function minDay(d0){ return Math.round(dayMinutesMap()[dayKey(d0 + 12 * HOUR)] || 0); }
 function minToday(){ return minDay(today0()); }
 function overBudget(){ return minToday() >= budgetMin(); }
 // A day counts toward the streak when estimated scroll minutes stayed under the budget.
@@ -642,7 +861,7 @@ function renderHero(){
 function renderToday(){
   var t0 = today0(), ss = sessionsIn(t0), rs = redirectStats(t0);
   $('#today').innerHTML = '<div class="card" style="padding:14px 10px"><div class="strip">' +
-    stat(opensToday(), 'opens') + stat(ss.length, 'sessions') + stat('~' + sumMin(ss), 'est. min') + stat('~' + sumReels(ss), 'est. reels') +
+    stat(opensToday(), 'opens') + stat(ss.length, 'sessions') + stat((trackingOn() ? '' : '~') + minToday(), trackingOn() ? 'min' : 'est. min') + stat('~' + sumReels(ss), 'est. reels') +
     stat(rs.rate + '%', 'Hub won') + '</div>' + budgetHTML() + '</div>';
   function stat(v, l){ return '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
 }
@@ -675,19 +894,77 @@ function renderPinned(){
     '<div class="card" id="pasteCard"><b>Or paste your settings</b><textarea id="pasteBox" placeholder="Paste the settings text here" style="margin-top:8px"></textarea><button class="btn primary full" style="margin-top:8px" data-act="paste-load">Load pasted settings</button></div>';
   if (IS_APP && !S.splitTipDone){
     h += '<div class="card"><b>Heads up: this is the Home Screen copy</b><div class="small muted" style="margin-top:4px">iPhone keeps Home Screen web apps and Safari in separate storage, and your Hub Gate shortcut opens Safari. To keep one set of data, see <i>Your data</i> in Insights.</div>' +
-      '<div class="row"><button class="btn" data-act="split-ok">Got it</button><button class="btn primary" data-act="tab" data-tab="insights">Show me</button></div></div>';
+      '<div class="row"><button class="btn" data-act="split-ok">Got it</button><button class="btn primary" data-act="tab" data-tab="data" data-focus="copyCard">Show me</button></div></div>';
   }
   if (backupDue()){
     h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Back up your Hub data.</b><div class="small muted">' +
       (S.lastExport ? 'Last backup was ' + daysBetween(S.lastExport, T()) + ' days ago.' : 'Safari can clear site data, and this is the only copy.') +
-      '</div></div><button class="btn primary" data-act="export">Back up</button></div>';
+      '</div></div><button class="btn primary" data-act="backup-open">Back up</button></div>';
   }
+  h += planCardHTML() + windDownCardHTML();
+  if (!showWindDown()) h += riskCardHTML();
   if (QN_FORCE || (questionnaireDue() && !QN_LATER)){
     if (QN_OPEN || QN_FORCE) h += questionnaireHTML();
     else h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Your 3-day check is due</b><div class="small muted">Six quick ones. It tunes your moves and questions.</div></div><button class="btn primary" data-act="qn-open">Start</button></div>';
   }
   $('#pinned').innerHTML = h;
 }
+/* ---------- risk hours, wind-down, morning plan ---------- */
+// Moments you reached for a covered app: Gate redirects plus taps on the scroll zone tiles.
+function urges(a, b){
+  return S.events.filter(function(e){ return e.t >= a && e.t < (b || Infinity) && (e.type === 'redirect_shown' || (e.type === 'unlock_started' && !e.data.visit)); })
+    .map(function(e){ return e.t; });
+}
+// The two busiest 2-hour windows of the last 4 weeks, if they stand out.
+function riskWindows(){
+  if (CACHE.rw) return CACHE.rw;
+  var hours = new Array(24).fill(0), list = urges(today0() - 28 * DAY), total = list.length, out = [], used = {};
+  list.forEach(function(t){ hours[new Date(t).getHours()]++; });
+  if (total >= 8) for (var k = 0; k < 2; k++){
+    var best = -1, bi = -1;
+    for (var i = 0; i < 24; i++){ var j = (i + 1) % 24; if (used[i] || used[j]) continue; if (hours[i] + hours[j] > best){ best = hours[i] + hours[j]; bi = i; } }
+    if (bi < 0 || best / total < .15) break;
+    used[bi] = used[(bi + 1) % 24] = 1; out.push({ start:bi, end:(bi + 2) % 24, n:best, share:pct(best, total) });
+  }
+  return (CACHE.rw = out);
+}
+function riskNow(){
+  var ws = riskWindows(), m = minsOfDay(now());
+  for (var i = 0; i < ws.length; i++){ var rel = ((m - ws[i].start * 60) % 1440 + 1440) % 1440; if (rel < 120 || rel >= 1410) return ws[i]; }
+  return null;
+}
+function riskCardHTML(){
+  var w = riskNow(), dk = dayKey(T()); if (!w || S.riskSeen === dk) return '';
+  if (S.riskShown !== dk){ S.riskShown = dk; log('risk_nudge', null, { start:w.start }); }
+  var top = scoreMoves()[0];
+  return '<div class="card" style="--c:var(--gym)"><h3>Heads up</h3><div style="font-size:18px;font-weight:700">' + fmtHour(w.start) + ' to ' + fmtHour(w.end) + ' is when you scroll most.</div>' +
+    '<div class="small muted" style="margin-top:2px">' + w.share + '% of your opens in the last 4 weeks start here. Pick your move before it starts.</div>' +
+    '<div class="row"><button class="btn" data-act="risk-hide">Not today</button>' + (top ? '<button class="btn primary" data-act="risk-move" data-id="' + top.id + '">' + esc(top.title) + '</button>' : '') + '</div></div>';
+}
+function windDownTime(){ return S.settings.windDown || C.windDown || '23:00'; }
+function nightKey(){ return dayKey(T() - 12 * HOUR); }
+function inWindDown(){ var m = minsOfDay(now()), s = hm(windDownTime()), e = hm(C.lateNight.end); return s > e ? (m >= s || m < e) : (m >= s && m < e); }
+var WD_HIDE = false;
+function showWindDown(){ return (WD_FORCE || inWindDown()) && S.wdDone !== nightKey() && !WD_HIDE; }
+function windDownCardHTML(){
+  if (!showWindDown()) return '';
+  var night = scoreMoves({ all:true }).filter(function(m){ return m.mv.night === 'yes' && m.id !== 'sleep'; }).slice(0, 2);
+  return '<div class="card" id="wdCard" style="--c:var(--sleep)"><h2 style="font-size:19px">☾ Wind-down</h2>' +
+    '<div class="small muted">Today: ' + (trackingOn() ? '' : '~') + minToday() + ' min on covered apps, ' + opensToday() + ' opens. Phone on the charger, across the room.</div>' +
+    (night.length ? '<div class="row">' + night.map(function(m){ return '<button class="btn" data-act="move" data-id="' + m.id + '">' + esc(m.title) + '</button>'; }).join('') + '</div>' : '') +
+    '<label class="f" for="planInput">Tomorrow\'s first move</label><input type="text" id="planInput" placeholder="e.g. 25 minutes of stats before I touch my phone" enterkeyhint="done">' +
+    '<div class="row"><button class="btn" data-act="wd-hide">Not yet</button><button class="btn primary" data-act="wd-done">Save, good night</button></div></div>';
+}
+function lastPlan(){
+  for (var i = S.captures.length - 1; i >= 0; i--){ var c = S.captures[i]; if (c.kind === 'plan') return (T() - c.t < 20 * HOUR && !c.done) ? c : null; }
+  return null;
+}
+function planCardHTML(){
+  var p = lastPlan(), h = now().getHours(); if (!p || inWindDown() || h >= 14 || isLate()) return '';
+  return '<div class="card" style="--c:var(--read)"><h3>Last night you planned</h3><div style="font-size:19px;font-weight:700">' + esc(p.text) + '</div>' +
+    '<div class="row"><button class="btn" data-act="plan-skip">Skip it</button><button class="btn primary" data-act="plan-done">Done</button></div></div>';
+}
+
 var QN = null;
 var PULL_OPTS = ['Bored','Avoiding work','Tired','Winding down','Habit','FOMO'];
 function questionnaireHTML(){
@@ -734,7 +1011,8 @@ function renderCheckin(){
   var h = '<div class="card">';
   if (s){
     var app = appById(s.app);
-    h += '<h3>Check-in</h3><div style="font-size:17px;font-weight:600">Last session: ~' + s.passMin + ' min on ' + esc(app.name) + '. Mostly:</div><div class="chips">' +
+    var sm = Math.round(sessMin(s)), over = isTracked(s) && sm > s.passMin + 1;
+    h += '<h3>Check-in</h3><div style="font-size:17px;font-weight:600">Last session: ' + (isTracked(s) ? '' : '~') + sm + ' min on ' + esc(app.name) + (over ? ' (' + (sm - s.passMin) + ' over your pass)' : '') + '. Mostly:</div><div class="chips">' +
       ['sports','music','friends','memes','news','other'].map(function(t){ return '<button class="chip" data-act="tag" data-val="' + t + '">' + cap(t) + '</button>'; }).join('') + '</div>' +
       '<div class="reels">Est. reels <input type="number" id="reelsInput" inputmode="numeric" value="' + Math.round(s.reelsEst) + '"><button class="small muted" data-act="tag" data-val="skipped" style="margin-left:auto">Skip</button></div>';
     if (CI) h += '<div class="divider"></div>';
@@ -1030,7 +1308,7 @@ function weekStats(a, b){
   var qm = {}; qs.forEach(function(q){ var k = q.source === 'ai' ? 'ai' : q.id; qm[k] = qm[k] || { n:0, r:0, text:q.source === 'ai' ? 'On-device questions' : q.text }; qm[k].n++; if (q.redirected) qm[k].r++; });
   var bestQ = Object.keys(qm).filter(function(k){ return qm[k].n >= 1; }).sort(function(x, y){ return (qm[y].r / qm[y].n) - (qm[x].r / qm[x].n) || qm[y].n - qm[x].n; })[0];
   var hours = new Array(24).fill(0); opens.forEach(function(e){ hours[new Date(e.t).getHours()]++; });
-  return { min:sumMin(ss), reels:sumReels(ss), sessions:ss.length, opens:opens.length, lateOpens:lateOpens, rs:rs, tags:tags, reasons:reasons, moves:moves,
+  return { min:Math.round(ss.reduce(function(x, s){ return x + sessMin(s); }, 0) + leakMin(a, b)), reels:sumReels(ss), sessions:ss.length, opens:opens.length, lateOpens:lateOpens, rs:rs, tags:tags, reasons:reasons, moves:moves,
     bestQ: bestQ ? qm[bestQ] : null, qm:qm, hours:hours, unlocks:ev.filter(function(e){ return e.type === 'unlock_passed'; }).length,
     abandons:ev.filter(function(e){ return e.type === 'abandoned'; }).length, ev:ev, qs:qs };
 }
@@ -1091,15 +1369,8 @@ function renderInsights(){
   h += '<div class="card"><h2 style="font-size:17px">Your list</h2>' + (saved.length ? '<ul class="list">' + saved.map(function(it){ return '<li><span>' + esc(it.title) + '<br><span class="tiny">' + (pickKind(it.id) === 'books' ? 'Book · ' : 'Movie · ') + esc(it.by) + '</span></span><button class="small muted" data-act="pk-unsave" data-id="' + it.id + '">Remove</button></li>'; }).join('') + '</ul>' : '<div class="small muted">Books and movies you save from Find me something show up here.</div>') +
     '<button class="btn full" style="margin-top:10px" data-act="pk-open">Find me something</button></div>';
   h += appsCardHTML();
-  h += '<div class="card" id="dataCard"><h2 style="font-size:17px">Your data</h2>' +
-    '<div class="small" style="margin-bottom:6px"><b>This copy: ' + (IS_APP ? 'Home Screen app' : 'Safari tab') + '</b></div>' +
-    '<div class="small muted">' + (IS_APP
-      ? 'iPhone gives the Home Screen app its own storage, separate from Safari. Your Hub Gate shortcut opens Safari, so opens counted there don\'t show up here. Fix: delete this icon, open the Hub in Safari, Share, Add to Home Screen, and turn <b>Open as Web App</b> off. Then the icon and the Gate share one set of data. Copy your data here first and merge it in Safari.'
-      : 'This is where your Hub Gate shortcut sends you, so keep your data here. For a Home Screen icon that shares this data, use Share, Add to Home Screen, and turn <b>Open as Web App</b> off.') + '</div>' +
-    '<div class="row"><button class="btn" data-act="sync-copy">Copy my data</button></div>' +
-    '<textarea id="syncBox" placeholder="Paste data from the other copy here" style="margin-top:8px"></textarea><button class="btn full" style="margin-top:8px" data-act="sync-merge">Merge pasted data</button>' +
-    '<div class="small muted" style="margin-top:10px">' + (S.personal ? 'Personal settings loaded. ' : '') + (S.lastExport ? 'Last backup: ' + new Date(S.lastExport).toLocaleDateString() + '.' : 'No backup yet.') + ' Importing a backup merges it in, nothing gets replaced.</div>' +
-    '<div class="row"><button class="btn" data-act="import">Import file</button><button class="btn primary" data-act="export">Export JSON</button></div></div>';
+  h += '<div class="card"><h2 style="font-size:17px">Your data</h2><div class="small muted">Full history, trends, real minutes, files and iPhone setup are in the Data tab.</div>' +
+    '<button class="btn full" style="margin-top:10px" data-act="tab" data-tab="data">Open Data</button></div>';
   $('#insightsView').innerHTML = h;
 }
 var APP_EDIT = null, APP_CONFIRM = null;
@@ -1141,22 +1412,394 @@ function sentences(w){
   return out.slice(0, 3);
 }
 
+/* ---------- data tab ---------- */
+var DR = 30, DF = 'all', DQ = '', DLIM = 80, DDAY = null, DSPAN = 1, DEDIT = null, DTAG = null, DDEL = null;
+var TAGS = ['sports','music','friends','memes','news','other'];
+function nextDay(d){ return dayStart(d + DAY + 2 * HOUR); }
+function daysList(a, n){ var out = [], d = dayStart(a); for (var i = 0; i < n; i++){ out.push(d); d = nextDay(d); } return out; }
+function opensByDay(){
+  if (CACHE.obd) return CACHE.obd;
+  var m = {}; S.events.forEach(function(e){ if (e.type === 'redirect_shown'){ var k = dayKey(e.t); m[k] = (m[k] || 0) + 1; } });
+  return (CACHE.obd = m);
+}
+function rangeStart(n){ var d = today0(); for (var i = 1; i < n; i++) d = dayStart(d - DAY + 2 * HOUR); return d; }
+function weekStart(t){ var d = dayStart(t), dow = (new Date(d).getDay() + 6) % 7; return dayStart(d - dow * DAY + 2 * HOUR); }
+function fmtDay(t, o){ return new Date(t).toLocaleDateString(undefined, o || { month:'short', day:'numeric' }); }
+function ago(t){
+  var d = T() - t; if (d < 2 * MIN) return 'just now'; if (d < HOUR) return Math.round(d / MIN) + ' min ago';
+  if (d < DAY) return Math.round(d / HOUR) + ' h ago'; var n = Math.round(d / DAY); return n + (n === 1 ? ' day ago' : ' days ago');
+}
+function delta(cur, prev, lowerGood){
+  if (!prev) return '';
+  var d = Math.round((cur - prev) / prev * 100); if (!d) return '<span class="delta">same</span>';
+  return '<span class="delta ' + ((lowerGood ? d < 0 : d > 0) ? 'good' : 'bad') + '">' + (d > 0 ? '↑' : '↓') + Math.abs(d) + '%</span>';
+}
+function underBudgetDays(a, n){
+  var first = dayStart(S.firstSeen || T()), b = budgetMin(), under = 0, counted = 0;
+  daysList(a, n).forEach(function(d){ if (d > today0() || d < first) return; counted++; if (minDay(d) < b) under++; });
+  return { under:under, counted:counted };
+}
+function renderData(){
+  var n = DR, a = rangeStart(n), b = today0() + DAY, pa = a - n * DAY;
+  var w = weekStats(a, b), p = weekStats(pa, a), ub = underBudgetDays(a, n), tr = trackingOn();
+  var first = dayStart(S.firstSeen || T()), days = Math.max(1, Math.min(n, daysBetween(Math.max(a, first), T()) + 1));
+  var h = '<h1 class="title" style="margin-top:8px">Data</h1><div class="seg">' + [[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'Year']].map(function(o){
+    return '<button data-act="d-range" data-val="' + o[0] + '" class="' + (DR === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="card"><div class="kv">' +
+    '<div><b>' + (tr ? '' : '~') + w.min + delta(w.min, p.min, true) + '</b><span>' + (tr ? 'minutes' : 'est. minutes') + ' on covered apps</span></div>' +
+    '<div><b>' + Math.round(w.min / days) + '</b><span>a day on average</span></div>' +
+    '<div><b>' + w.opens + delta(w.opens, p.opens, true) + '</b><span>opens</span></div>' +
+    '<div><b>' + (w.rs.visits ? w.rs.rate + '%' : 'n/a') + '</b><span>Hub won' + (p.rs.visits ? ' (was ' + p.rs.rate + '%)' : '') + '</span></div>' +
+    '<div><b>' + ub.under + '/' + ub.counted + '</b><span>days under ' + budgetMin() + ' min</span></div>' +
+    '<div><b>' + w.lateOpens + '</b><span>late-night opens</span></div></div>' +
+    '<div class="tiny" style="margin-top:8px">Arrows compare with the ' + (n === 365 ? 'year' : n + ' days') + ' before.</div></div>';
+  h += '<div class="card"><h2 style="font-size:17px">' + (n > 120 ? 'Minutes a day, by week' : 'Minutes a day') + '</h2>' + dayChart(a, n) + dayDetail() + '</div>';
+  h += weeksCard();
+  h += heatCard(a, b);
+  h += realCard(a, b);
+  h += '<div class="card" id="histCard"><h2 style="font-size:17px">History</h2>' +
+    '<input type="text" id="histSearch" placeholder="Search: an app, a move, an idea" value="' + esc(DQ) + '" autocomplete="off" style="margin-top:6px">' +
+    '<div class="chips">' + [['all','All'],['sessions','Sessions'],['opens','Opens'],['moves','Moves'],['checkins','Check-ins'],['captures','Ideas'],['shortcuts','Shortcut log']].map(function(o){
+      return '<button class="chip' + (DF === o[0] ? ' on' : '') + '" data-act="d-filter" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+    (DDAY ? '<button class="chip on" data-act="d-day-clear">' + (DSPAN > 1 ? 'Week of ' : '') + fmtDay(DDAY, { weekday:'short', month:'short', day:'numeric' }) + ' ✕</button>' : '') + '</div>' +
+    '<div id="histList">' + histHTML(a, b) + '</div></div>';
+  h += filesCard() + copyCardHTML() + setupCard();
+  $('#dataView').innerHTML = h;
+}
+function dayChart(a, n){
+  var pts = [], ob = opensByDay(), ds = daysList(a, n), bud = budgetMin();
+  if (n <= 120) ds.forEach(function(d){ pts.push({ t:d, v:minDay(d), o:ob[dayKey(d)] || 0, span:1 }); });
+  else for (var i = 0; i < ds.length; i += 7){
+    var ch = ds.slice(i, i + 7).filter(function(d){ return d <= today0(); }); if (!ch.length) continue;
+    var sum = 0, o = 0; ch.forEach(function(d){ sum += minDay(d); o += ob[dayKey(d)] || 0; });
+    pts.push({ t:ch[0], v:Math.round(sum / ch.length), o:o, span:7 });
+  }
+  var mx = Math.max(bud * 1.15, Math.max.apply(null, pts.map(function(x){ return x.v; }).concat([1])));
+  var bars = pts.map(function(x){
+    return '<i data-act="d-day" data-t="' + x.t + '" data-span="' + x.span + '" class="' + (x.v >= bud ? 'over' : '') + (DDAY === x.t ? ' sel' : '') + '" style="height:' + Math.max(1.5, x.v / mx * 100) + '%" title="' + fmtDay(x.t) + ': ' + x.v + ' min"></i>';
+  }).join('');
+  var mid = pts[Math.floor(pts.length / 2)] || pts[0];
+  return '<div class="chart"><div class="bars">' + bars + '</div><div class="bline" style="bottom:' + (bud / mx * 100) + '%"><span>' + bud + ' min budget</span></div></div>' +
+    '<div class="bars-x"><span>' + fmtDay(pts[0].t) + '</span><span>' + fmtDay(mid.t) + '</span><span>' + (n > 120 ? fmtDay(pts[pts.length - 1].t) : 'Today') + '</span></div>' +
+    '<div class="tiny" style="margin-top:6px">Red bars went over budget. Tap a bar for that ' + (n > 120 ? 'week' : 'day') + '.</div>';
+}
+function dayDetail(){
+  if (!DDAY) return '';
+  var end = DDAY; for (var i = 0; i < DSPAN; i++) end = nextDay(end);
+  var w = weekStats(DDAY, end);
+  return '<div class="divider"></div><div style="font-weight:700">' + (DSPAN > 1 ? 'Week of ' : '') + fmtDay(DDAY, { weekday:'long', month:'short', day:'numeric' }) + '</div>' +
+    '<div class="small muted">' + (trackingOn() ? '' : '~') + w.min + ' min, ' + w.opens + ' opens, ' + w.sessions + ' passes' + (w.rs.visits ? ', Hub won ' + w.rs.won + ' of ' + w.rs.visits : '') +
+    (w.reasons ? '. Mostly ' + w.reasons.k.toLowerCase() : '') + '.</div>';
+}
+function weeksCard(){
+  var ws = weekStart(T()), rows = [], mx = 1;
+  for (var i = 7; i >= 0; i--){
+    var a = ws; for (var k = 0; k < i; k++) a = weekStart(a - 3 * DAY);
+    var e = weekStart(a + 9 * DAY), st = weekStats(a, e);
+    if (e <= dayStart(S.firstSeen || T())) continue;
+    rows.push({ a:a, st:st, cur:i === 0 }); mx = Math.max(mx, st.min);
+  }
+  if (rows.length < 2) return '';
+  return '<div class="card"><h2 style="font-size:17px">Week by week</h2><ul class="list wk">' + rows.reverse().map(function(r){
+    return '<li><span class="lb">' + (r.cur ? 'This week' : fmtDay(r.a)) + '</span><span class="hb"><span class="hbar" style="--c:var(--study);display:block"><i style="width:' + (r.st.min / mx * 100) + '%"></i></span></span>' +
+      '<b>' + r.st.min + ' min</b><span class="rt">' + (r.st.rs.visits ? r.st.rs.rate + '%' : '') + '</span></li>';
+  }).join('') + '</ul><div class="tiny" style="margin-top:6px">Weeks start Monday. The % is how often the Hub talked you out of opening.</div></div>';
+}
+function heatCard(a, b){
+  var g = [], i, mx = 1, list = urges(a, b);
+  for (i = 0; i < 7; i++) g.push(new Array(24).fill(0));
+  list.forEach(function(t){ var d = new Date(t); g[(d.getDay() + 6) % 7][d.getHours()]++; });
+  g.forEach(function(r){ r.forEach(function(v){ mx = Math.max(mx, v); }); });
+  var L = ['M','T','W','T','F','S','S'], h = '<div class="heat">';
+  g.forEach(function(r, ri){
+    h += '<span>' + L[ri] + '</span>' + r.map(function(v, hr){
+      return '<i' + (v ? ' style="background:color-mix(in srgb,var(--social) ' + Math.round(20 + 80 * v / mx) + '%,transparent)"' : '') + ' title="' + L[ri] + ' ' + fmtHour(hr) + ': ' + v + '"></i>'; }).join('');
+  });
+  h += '</div><div class="heat-x"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>';
+  var rw = riskWindows(), txt = '';
+  if (rw.length){
+    var nudge = new Date(2000, 0, 1, rw[0].start, 0); nudge = new Date(nudge.getTime() - 15 * MIN);
+    txt = '<p style="margin:10px 0 4px;font-size:15px">Riskiest window: <b>' + fmtHour(rw[0].start) + ' to ' + fmtHour(rw[0].end) + '</b>, ' + rw[0].share + '% of opens in the last 4 weeks' +
+      (rw[1] ? '. Next: ' + fmtHour(rw[1].start) + ' to ' + fmtHour(rw[1].end) + ' (' + rw[1].share + '%)' : '') + '.</p>' +
+      '<div class="small muted">The Hub shows a heads-up card 30 minutes before. For a notification too, set the Risk-hour nudge automation for ' + fmtTime(nudge) + '.</div>' +
+      '<button class="btn full" style="margin-top:10px" data-act="setup-open" data-id="a-nudge">Set up the nudge</button>';
+  } else txt = '<div class="small muted" style="margin-top:10px">' + (list.length ? 'No single window stands out yet.' : 'Nothing yet.') + ' Risk windows show up after about 8 opens.</div>';
+  return '<div class="card"><h2 style="font-size:17px">When you scroll</h2><div class="small muted">Each square is an hour of the week. Darker means more opens.</div>' + h + txt + '</div>';
+}
+function realCard(a, b){
+  var ss = sessionsIn(a, b), tracked = ss.filter(isTracked), leak = Math.round(leakMin(a, b));
+  if (!tracked.length && !trackingOn()){
+    return '<div class="card"><h2 style="font-size:17px">Real minutes</h2><div class="small muted">Right now every minute here is an estimate from your passes. Add the Close automation and the Hub counts real time in each app, including when you stay past your pass.</div>' +
+      '<button class="btn full" style="margin-top:10px" data-act="setup-open" data-id="a-close">Turn on real minutes</button></div>';
+  }
+  var real = 0, planned = 0, over = tracked.filter(function(s){ return sessMin(s) > s.passMin + 1; }), overMin = 0;
+  tracked.forEach(function(s){ real += sessMin(s); planned += s.passMin; });
+  over.forEach(function(s){ overMin += sessMin(s) - s.passMin; });
+  return '<div class="card"><h2 style="font-size:17px">Real minutes</h2><div class="kv">' +
+    '<div><b>' + Math.round(real) + '</b><span>tracked minutes on ' + tracked.length + ' passes (planned ' + Math.round(planned) + ')</span></div>' +
+    '<div><b>' + (tracked.length ? pct(over.length, tracked.length) + '%' : 'n/a') + '</b><span>passes you stayed past' + (over.length ? ', by ' + Math.round(overMin / over.length) + ' min on average' : '') + '</span></div>' +
+    '<div><b>' + leak + '</b><span>unplanned minutes (opened without a pass)</span></div>' +
+    '<div><b>' + (S.syncs.length ? ago(S.syncs[S.syncs.length - 1].t) : 'never') + '</b><span>last sync from shortcuts</span></div></div>' +
+    '<div class="tiny" style="margin-top:8px">Passes still running, or with no close line yet, use the estimate.</div></div>';
+}
+
+/* history */
+var HKIND = { redirect_shown:'opens', unlock_cancelled:'opens', move_chosen:'moves', breathe_done:'moves', pick_started:'moves', pick_saved:'moves',
+  checkin_answer:'checkins', questionnaire:'checkins', winddown_done:'moves', plan_done:'moves', sync:'shortcuts', export:'other', budget_set:'other' };
+function historyItems(a, b){
+  var items = [], lost = {};
+  S.events.forEach(function(e){ if (e.type === 'unlock_passed' && e.data.visit) lost[e.data.visit] = 1; });
+  S.sessions.forEach(function(x){ if (x.start >= a && x.start < b) items.push({ t:x.start, k:'sessions', s:x }); });
+  S.events.forEach(function(e){
+    if (e.t < a || e.t >= b) return; var k = HKIND[e.type]; if (!k) return;
+    if (e.type === 'checkin_answer' && e.data.step !== 'whatsup' && e.data.step !== 'q') return;
+    items.push({ t:e.t, k:k, e:e, lost:!!(e.data && e.data.visit && lost[e.data.visit]) });
+  });
+  S.captures.forEach(function(c){ if (c.t >= a && c.t < b) items.push({ t:c.t, k:'captures', c:c }); });
+  S.log.forEach(function(r){ if (r.t >= a && r.t < b && r.ev !== 'pass') items.push({ t:r.t, k:'shortcuts', r:r, noisy:r.ev === 'open' || r.ev === 'close' }); });
+  return items.sort(function(x, y){ return y.t - x.t; });
+}
+function histText(it){
+  var e = it.e, an = function(id){ return id ? appById(id).name : 'an app'; };
+  if (it.s){
+    var x = it.s, m = Math.round(sessMin(x)), real = isTracked(x), d = ['Pass ' + x.passMin + ' min'];
+    if (real && sessMin(x) > x.passMin + 1) d.push(Math.round(sessMin(x) - x.passMin) + ' min over');
+    if (x.tag && x.tag !== 'skipped') d.push(cap(x.tag));
+    if (x.manualMin != null) d.push('edited'); else if (real) d.push('tracked'); else d.push('estimated');
+    if (x.src === 'shortcut') d.push('from the shortcut log');
+    return { title:an(x.app) + ' · ' + (real || x.manualMin != null ? '' : '~') + m + ' min', detail:d.join(' · ') };
+  }
+  if (it.c) return { title:(it.c.kind === 'plan' ? 'Plan: ' : cap(it.c.kind) + ': ') + it.c.text, detail:it.c.done > 0 ? 'Done' : '' };
+  if (it.r){
+    var r = it.r;
+    if (r.ev === 'open') return { title:'Opened ' + an(r.app), detail:r.val === 'pass' ? 'During a pass' : 'Gate sent you to the Hub' };
+    if (r.ev === 'close') return { title:'Closed ' + an(r.app), detail:'' };
+    if (r.ev === 'timer') return { title:'Timer: ' + (r.app || 'focus') + (r.val ? ', ' + r.val + ' min' : ''), detail:'Hub Timer' };
+    if (r.ev === 'move') return { title:'Opened ' + (r.app || 'an app'), detail:'Hub Open' };
+    if (r.ev === 'winddown') return { title:'Wind-down started', detail:'Wind-down automation' };
+    if (r.ev === 'nudge') return { title:'Risk-hour nudge', detail:'Nudge automation' };
+    if (r.ev === 'usage') return { title:an(r.app) + ' · ' + r.val + ' min', detail:'Imported' };
+    return { title:cap(r.ev) + (r.app ? ' · ' + r.app : ''), detail:r.val || '' };
+  }
+  var d0 = e.data || {};
+  switch (e.type){
+    case 'redirect_shown': return { title:'Reached for ' + an(e.app), detail:d0.visit ? (it.lost ? 'Took a pass' : 'Hub won') : '' };
+    case 'unlock_cancelled': return { title:'Backed out of ' + an(e.app), detail:'Hub won' };
+    case 'move_chosen': return { title:'Picked: ' + moveName(d0.move), detail:String(d0.source || '').replace(/_/g, ' ') };
+    case 'breathe_done': return { title:'Breathing reset', detail:'' };
+    case 'pick_started': var ps = pickById(d0.id); return { title:'Started reading ' + (ps ? ps.title : 'a pick'), detail:'' };
+    case 'pick_saved': var pv = pickById(d0.id); return { title:'Saved ' + (pv ? pv.title : 'a pick') + ' to your list', detail:'' };
+    case 'checkin_answer': return d0.step === 'whatsup' ? { title:'Check-in: ' + (REASON_LABEL[REASON_MAP[String(d0.value).toLowerCase()]] || cap(d0.value)), detail:'' } : { title:'Check-in answer: ' + d0.value, detail:'' };
+    case 'questionnaire': return { title:'3-day check saved', detail:'' };
+    case 'winddown_done': return { title:'Wind-down done', detail:d0.plan ? 'Planned tomorrow' : '' };
+    case 'plan_done': return { title:'Did the planned first move', detail:'' };
+    case 'sync': return { title:'Synced ' + d0.added + ' lines from shortcuts', detail:d0.sessions ? d0.sessions + ' passes added' : '' };
+    case 'export': return { title:'Backed up', detail:d0.via === 'shortcut' ? 'iCloud Drive' : '' };
+    case 'budget_set': return { title:'Budget set to ' + d0.min + ' min', detail:'' };
+  }
+  return { title:e.type, detail:'' };
+}
+function histHTML(a, b){
+  if (DDAY){ a = DDAY; b = DDAY; for (var i = 0; i < DSPAN; i++) b = nextDay(b); }
+  var q = DQ.trim().toLowerCase(), items = historyItems(a, b).filter(function(it){
+    if (DF === 'all' ? (it.noisy || it.k === 'other') : it.k !== DF) return false;
+    if (!q) return true; var tx = histText(it); return (tx.title + ' ' + tx.detail).toLowerCase().indexOf(q) >= 0;
+  });
+  if (!items.length) return '<div class="small muted" style="margin-top:10px">Nothing here' + (q ? ' for "' + esc(DQ) + '"' : '') + '.</div>';
+  var h = '', lastDay = '';
+  items.slice(0, DLIM).forEach(function(it){
+    var dk = dayKey(it.t);
+    if (dk !== lastDay){ h += (lastDay ? '</ul>' : '') + '<div class="hist-day">' + (dk === dayKey(T()) ? 'Today' : fmtDay(it.t, { weekday:'short', month:'short', day:'numeric' })) + '</div><ul class="list hist">'; lastDay = dk; }
+    var tx = histText(it), key = it.s ? sKey(it.s) : '';
+    if (it.s && DEDIT === key) { h += editRowHTML(it.s, tx); return; }
+    h += '<li><span class="tm">' + fmtTime(new Date(it.t)) + '</span><span class="bd">' + esc(tx.title) + (tx.detail ? '<div class="dt">' + esc(tx.detail) + '</div>' : '') + '</span>' +
+      (it.s ? '<button class="ed" data-act="d-edit" data-key="' + esc(key) + '">Edit</button>' : '') + '</li>';
+  });
+  h += '</ul>';
+  if (items.length > DLIM) h += '<button class="btn full" style="margin-top:10px" data-act="d-more">Show more (' + (items.length - DLIM) + ' left)</button>';
+  return h;
+}
+function editRowHTML(x, tx){
+  var key = sKey(x);
+  return '<li style="display:block"><div style="font-weight:600">' + esc(tx.title) + '</div><div class="dt">' + esc(tx.detail) + '</div>' +
+    '<label class="f">Mostly</label><div class="chips">' + TAGS.map(function(t){ return '<button class="chip' + (DTAG === t ? ' on' : '') + '" data-act="d-tag" data-val="' + t + '">' + cap(t) + '</button>'; }).join('') + '</div>' +
+    '<label class="f" for="dMin">Minutes it really took</label><input type="number" id="dMin" inputmode="decimal" value="' + Math.round(sessMin(x)) + '">' +
+    '<div class="row"><button class="btn" data-act="d-cancel">Cancel</button><button class="btn" data-act="d-del" data-key="' + esc(key) + '"' + (DDEL === key ? ' style="background:var(--gym);color:#fff"' : '') + '>' + (DDEL === key ? 'Tap to delete' : 'Delete') + '</button>' +
+    '<button class="btn primary" data-act="d-save" data-key="' + esc(key) + '">Save</button></div></li>';
+}
+function sessionByKey(k){ for (var i = 0; i < S.sessions.length; i++) if (sKey(S.sessions[i]) === k) return S.sessions[i]; return null; }
+function refreshHist(){ var el = $('#histList'); if (!el) return renderData(); var n = DR; el.innerHTML = histHTML(rangeStart(n), today0() + DAY); }
+
+/* files, copies, setup */
+function filesCard(){
+  var last = S.syncs.length ? S.syncs[S.syncs.length - 1] : null;
+  return '<div class="card" id="filesCard"><h2 style="font-size:17px">Files and backups</h2>' +
+    '<div class="small muted">' + (S.lastExport ? 'Last backup ' + ago(S.lastExport) + '.' : 'No backup yet.') + ' Shortcut log: ' + S.log.length + ' lines' + (last ? ', last sync ' + ago(last.t) : '') + '.</div>' +
+    '<div class="row"><button class="btn primary" data-act="icloud-backup">Save to iCloud</button><button class="btn" data-act="export">Share backup</button></div>' +
+    '<div class="row"><button class="btn" data-act="export-csv">Export CSV</button><button class="btn" data-act="import">Import file</button></div>' +
+    '<button class="btn full" style="margin-top:8px" data-act="run-sync">Pull in the shortcut log now</button>' +
+    '<div class="tiny" style="margin-top:8px">Import takes Hub backups, Hub CSV exports, Hub/hub-log.csv from iCloud Drive, or any CSV with a time and app column. Nothing gets replaced and duplicates are skipped. Save to iCloud uses the Hub Backup shortcut.</div></div>';
+}
+function copyCardHTML(){
+  return '<div class="card" id="copyCard"><h2 style="font-size:17px">This copy of the Hub</h2>' +
+    '<div class="small" style="margin-bottom:6px"><b>' + (IS_APP ? 'Home Screen app' : 'Safari') + '</b></div>' +
+    '<div class="small muted">' + (IS_APP
+      ? 'iPhone gives the Home Screen app its own storage, separate from Safari. Your shortcuts open Safari, so their data lands there. Fix: copy your data here, delete this icon, open the Hub in Safari, paste it below, then Share › Add to Home Screen with <b>Open as Web App</b> off. Then the icon and the shortcuts share one set of data.'
+      : 'Your shortcuts open this copy, so keep your data here. For a Home Screen icon that shares it, use Share › Add to Home Screen and turn <b>Open as Web App</b> off.') + '</div>' +
+    '<div class="row"><button class="btn" data-act="sync-copy">Copy my data</button></div>' +
+    '<textarea id="syncBox" placeholder="Paste data from the other copy here" style="margin-top:8px"></textarea><button class="btn full" style="margin-top:8px" data-act="sync-merge">Merge pasted data</button></div>';
+}
+function hubURL(){ return location.protocol === 'file:' ? 'https://YOUR-HUB-ADDRESS/' : location.origin + location.pathname.replace(/index\.html$/, ''); }
+function lastOf(ev, val){ for (var i = S.log.length - 1; i >= 0; i--){ var r = S.log[i]; if (r.ev === ev && (val == null || r.val === val)) return r.t; } return 0; }
+function lastEvent(type){ for (var i = S.events.length - 1; i >= 0; i--) if (S.events[i].type === type) return S.events[i].t; return 0; }
+function lastSeen(id){
+  switch (id){
+    case 'log': return S.log.length ? S.log[S.log.length - 1].t : 0;
+    case 'gate': case 'a-gate': return Math.max(lastOf('open', 'gate'), lastOf('open', 'pass'));
+    case 'pass': return lastOf('pass');
+    case 'timer': return lastOf('timer');
+    case 'open': return lastOf('move');
+    case 'pick': return lastEvent('pick_ai_shown');
+    case 'sync': var sy = S.syncs.filter(function(x){ return x.source === 'shortcut'; }); return sy.length ? sy[sy.length - 1].t : 0;
+    case 'backup': return S.lastShortcutBackup || 0;
+    case 'a-close': return lastOf('close');
+    case 'a-winddown': return lastOf('winddown');
+    case 'a-backup': return S.lastBackupPrompt || 0;
+    case 'a-nudge': return lastOf('nudge');
+  }
+  return 0;
+}
+function scList(){ return (window.HUB_SHORTCUTS && window.HUB_SHORTCUTS.list) || []; }
+function setupCard(){
+  var list = scList(), core = list.filter(function(x){ return x.core; }), ok = list.filter(function(x){ return lastSeen(x.id); });
+  return '<div class="card" id="setupCard"><h2 style="font-size:17px">iPhone setup</h2><div class="small muted">' + ok.length + ' of ' + list.length + ' shortcuts and automations have checked in. The Hub sees a shortcut once it has written to the log.</div>' +
+    '<ul class="list" style="margin-top:6px">' + core.map(function(x){ var t = lastSeen(x.id); return '<li><span><span class="sdot' + (t ? ' ok' : '') + '"></span>' + esc(x.name) + '</span><span class="tiny">' + (t ? ago(t) : 'not seen yet') + '</span></li>'; }).join('') + '</ul>' +
+    '<button class="btn primary full" style="margin-top:10px" data-act="setup-open">Open the setup guide</button></div>';
+}
+function fmtStep(str){
+  var rw = riskWindows()[0], risk = rw ? fmtHour(rw.start) : 'see Data › When you scroll';
+  str = String(str).replace(/\{HUB\}/g, hubURL()).replace(/\{WINDDOWN\}/g, fmtTime(new Date(2000, 0, 1, hm(windDownTime()) / 60 | 0, hm(windDownTime()) % 60))).replace(/\{RISK\}/g, risk);
+  return esc(str).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+}
+var TESTS = { timer:'Starts a 1 minute timer', open:'Opens Notes', sync:'Sends the log and comes back', backup:'Saves a backup to iCloud Drive' };
+function openSetup(focus){
+  var SC = window.HUB_SHORTCUTS || { setup:[], list:[] };
+  function det(x){
+    var t = lastSeen(x.id);
+    return '<details class="sc" id="sc-' + x.id + '"' + (focus === x.id ? ' open' : '') + '><summary><span><span class="sdot' + (t ? ' ok' : '') + '"></span><b>' + esc(x.name) + '</b>' +
+      (x.core ? ' <span class="tiny">needed</span>' : '') + '</span><span class="tiny">' + (t ? 'seen ' + ago(t) : 'not seen yet') + '</span></summary>' +
+      '<div class="small muted" style="margin-top:6px">' + esc(x.what) + '</div>' + (x.input ? '<div class="tiny" style="margin-top:4px">Input: ' + esc(x.input) + '</div>' : '') +
+      '<ol>' + x.steps.map(function(st){ return '<li>' + fmtStep(st) + '</li>'; }).join('') + '</ol>' +
+      (TESTS[x.id] ? '<button class="btn" data-act="sc-test" data-id="' + x.id + '">Test it</button> <span class="tiny">' + TESTS[x.id] + '</span>' : '') + '</details>';
+  }
+  $('#sheetRoot').innerHTML = '<div class="sheet-back"><div class="sheet full" role="dialog" aria-label="iPhone setup">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="title" style="font-size:28px;margin:0">iPhone setup</h1><button class="btn" data-act="sheet-close">Done</button></div>' +
+    '<div class="small muted" style="margin-top:6px">These shortcuts connect the Hub to your apps, Focus, timers and iCloud Drive. Everything stays on your phone.</div>' +
+    '<div class="small" style="margin-top:10px">Hub address: <code>' + esc(hubURL()) + '</code> <button class="small" style="color:var(--study);font-weight:600" data-act="copy-url">Copy</button></div>' +
+    '<h3 class="sub">First, once</h3><ol class="setup-ol">' + SC.setup.map(function(st){ return '<li>' + fmtStep(st) + '</li>'; }).join('') + '</ol>' +
+    '<h3 class="sub">Shortcuts</h3>' + SC.list.filter(function(x){ return x.type === 'shortcut'; }).map(det).join('') +
+    '<h3 class="sub">Automations</h3>' + SC.list.filter(function(x){ return x.type === 'automation'; }).map(det).join('') +
+    '<div class="tiny" style="margin:16px 0 8px">A green dot means the Hub has seen that shortcut work. Most show up after your next Hub Sync, or the next time Hub Gate sends you here.</div>' +
+    '<button class="btn full" data-act="sheet-close">Done</button></div></div>';
+  if (focus){ var el = $('#sc-' + focus); if (el) setTimeout(function(){ el.scrollIntoView({ block:'start' }); }, 30); }
+}
+function openBackup(){
+  S.lastBackupPrompt = T(); save();
+  $('#sheetRoot').innerHTML = '<div class="sheet-back" data-act="sheet-close-bg"><div class="sheet" role="dialog" aria-label="Back up">' +
+    '<div class="grab"></div><h2 style="margin:0;font-size:22px">Back up your Hub</h2>' +
+    '<div class="small muted" style="margin-top:4px">' + (S.lastExport ? 'Last backup ' + ago(S.lastExport) + '.' : 'No backup yet. Safari can clear site data, and this is the only full copy.') + '</div>' +
+    '<button class="btn primary full" style="margin-top:14px" data-act="icloud-backup">Save to iCloud Drive</button>' +
+    '<div class="tiny" style="margin-top:4px">Uses your Hub Backup shortcut. Lands in iCloud Drive › Shortcuts › Hub › backups.</div>' +
+    '<button class="btn full" style="margin-top:10px" data-act="export">Share or save the file</button>' +
+    '<button class="btn full" style="margin-top:8px" data-act="export-csv">Export CSV</button>' +
+    '<button class="btn full" style="margin-top:8px" data-act="sheet-close">Not now</button></div></div>';
+}
+function icloudBackup(){
+  var txt = JSON.stringify(Object.assign({}, S, { exportedAt:new Date(T()).toISOString() }));
+  function run(){ go('shortcuts://run-shortcut?name=' + encodeURIComponent('Hub Backup') + '&input=clipboard'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(run, function(){ toast('Couldn\'t copy. Use Share backup instead.'); });
+  else toast('Couldn\'t copy. Use Share backup instead.');
+}
+function showTab(tab, focus){
+  document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
+  $('#hubView').hidden = tab !== 'hub'; $('#insightsView').hidden = tab !== 'insights'; $('#dataView').hidden = tab !== 'data';
+  if (tab === 'insights') renderInsights();
+  if (tab === 'data') renderData();
+  window.scrollTo(0, 0); onScroll();
+  if (focus){ var el = $('#' + focus); if (el) setTimeout(function(){ el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 50); }
+}
+
 /* ---------- export / import ---------- */
-function exportData(){
-  var json = JSON.stringify(Object.assign({}, S, { exportedAt:new Date(T()).toISOString() }));
-  var name = 'hub-backup-' + dayKey(T()) + '.json';
-  var file; try { file = new File([json], name, { type:'application/json' }); } catch(e){ file = null; }
-  function done(){ S.lastExport = T(); log('export', null, {}); renderAll(); toast('Backed up.'); }
+// Share sheet on iPhone (Save to Files, AirDrop, ...); a plain download elsewhere.
+function shareFile(name, text, type, done){
+  var file; try { file = new File([text], name, { type:type }); } catch(e){ file = null; }
   if (file && navigator.canShare && navigator.canShare({ files:[file] })){
-    navigator.share({ files:[file], title:'Hub backup' }).then(done).catch(function(e){ if (e && e.name !== 'AbortError') download(); });
+    navigator.share({ files:[file], title:name }).then(done).catch(function(e){ if (e && e.name !== 'AbortError') download(); });
     return;
   }
   download();
-  function download(){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type:'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); done(); }
+  function download(){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); done(); }
+}
+function exportData(){
+  var json = JSON.stringify(Object.assign({}, S, { exportedAt:new Date(T()).toISOString() }));
+  shareFile('hub-backup-' + dayKey(T()) + '.json', json, 'application/json', function(){ S.lastExport = T(); log('export', null, {}); renderAll(); toast('Backed up.'); });
+}
+/* CSV: one row per thing that happened. Opens in Numbers or Excel, and imports back into the Hub. */
+function csvCell(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function detailStr(o){
+  return Object.keys(o || {}).filter(function(k){ var v = o[k]; return v != null && v !== '' && typeof v !== 'object'; })
+    .map(function(k){ return k + '=' + String(o[k]).replace(/%/g, '%25').replace(/;/g, '%3B').replace(/=/g, '%3D').replace(/\n/g, '%0A'); }).join('; ');
+}
+function parseDetail(str){
+  var o = {}; String(str || '').split(/;\s*/).forEach(function(p){
+    var i = p.indexOf('='); if (i < 1) return;
+    var v = p.slice(i + 1); try { v = decodeURIComponent(v); } catch(e){}
+    o[p.slice(0, i).trim()] = /^-?\d+(\.\d+)?$/.test(v) ? +v : v === 'true' ? true : v === 'false' ? false : v;
+  });
+  return o;
+}
+function localStr(t){ var d = new Date(t); return dayKey(t) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function buildCSV(){
+  var rows = [];
+  S.sessions.forEach(function(x){ rows.push([x.start, 'session', x.app, Math.round(sessMin(x) * 10) / 10,
+    detailStr({ tag:x.tag, pass:x.passMin, tracked:isTracked(x) ? 'yes' : '', manual:x.manualMin, src:x.src })]); });
+  S.events.forEach(function(e){ rows.push([e.t, e.type, e.app, '', detailStr(e.data)]); });
+  S.captures.forEach(function(c){ rows.push([c.t, 'capture', '', '', detailStr({ kind:c.kind, text:c.text, done:c.done })]); });
+  S.log.forEach(function(r){ rows.push([r.t, 'shortcut:' + r.ev, r.app, '', detailStr({ value:r.val })]); });
+  rows.sort(function(a, b){ return a[0] - b[0]; });
+  return 'time,local_time,type,app,minutes,detail\n' + rows.map(function(r){
+    return [new Date(r[0]).toISOString(), localStr(r[0]), r[1], r[2] || '', r[3], r[4]].map(csvCell).join(',');
+  }).join('\n') + '\n';
+}
+function exportCSV(){ shareFile('hub-history-' + dayKey(T()) + '.csv', buildCSV(), 'text/csv', function(){ toast('CSV exported.'); }); }
+function fromExportCSV(rows){
+  var o = { events:[], sessions:[], captures:[], log:[] };
+  rows.forEach(function(r){
+    var t = parseTime(r[0]); if (!isFinite(t)) return;
+    var type = String(r[2] || ''), app = r[3] || null, d = parseDetail(r[5]);
+    if (type === 'session'){
+      var pm = +d.pass || parseFloat(r[4]) || C.passMinutes;
+      var x = { app:app, start:t, passMin:pm, tag:d.tag || null, reelsEst:Math.round(pm * appById(app).reelsPerMin), lateNight:isLate(new Date(t)) };
+      if (d.manual !== undefined && d.manual !== '') x.manualMin = +d.manual; if (d.src) x.src = d.src;
+      o.sessions.push(x);
+    } else if (type === 'capture') o.captures.push({ t:t, text:String(d.text || ''), kind:d.kind || 'business', done:d.done || undefined });
+    else if (type.indexOf('shortcut:') === 0) o.log.push({ t:t, ev:type.slice(9), app:app, val:d.value != null ? String(d.value) : '' });
+    else if (type) o.events.push({ t:t, type:type, app:app, data:d });
+  });
+  return o;
+}
+function importCSV(txt){
+  var p = rowsFromCSV(txt), added;
+  if (p.kind === 'export'){ added = mergeIn(fromExportCSV(p.rows)); save(); applyPersonal(); renderAll(); toast(added ? 'Imported ' + added + ' items.' : 'Already up to date.'); return; }
+  if (!p.rows.length) throw new Error('bad');
+  var r = ingestRows(p.rows, 'csv'); renderAll();
+  toast(r.added ? 'Imported ' + r.added + ' lines' + (r.sessions ? ' and ' + r.sessions + ' passes' : '') + (p.bad ? '. Skipped ' + p.bad + ' unreadable.' : '.') : 'Already up to date.');
 }
 function importText(txt){
   return Promise.resolve(txt).then(function(txt){
-    var o = JSON.parse(String(txt).trim());
+    var raw = String(txt).trim();
+    if (!/^[\[{]/.test(raw)) return importCSV(raw);
+    var o = JSON.parse(raw);
     if (o && o.hubPersonal){
       S.personal = o; delete S.personal.hubPersonal;
       if (o.book && !S.questionnaire.length) S.book = { title:o.book.title, page:o.book.page };
@@ -1164,7 +1807,7 @@ function importText(txt){
     }
     if (!o || !Array.isArray(o.events) || !Array.isArray(o.sessions)) throw new Error('bad');
     var added = mergeIn(o); save(); applyPersonal(); renderAll(); toast(added ? 'Merged ' + added + ' new items.' : 'Already up to date.');
-  }).catch(function(){ toast('That isn\'t a Hub settings or backup file.'); });
+  }).catch(function(){ toast('That isn\'t a Hub settings, backup or CSV file.'); });
 }
 // Combine another copy's data with this one. Nothing is deleted; duplicates are skipped.
 function mergeIn(o){
@@ -1174,17 +1817,30 @@ function mergeIn(o){
     (o[key] || []).forEach(function(x){ var k = idf(x); if (!have[k]){ have[k] = 1; S[key].push(x); added++; } });
   }
   union('events', function(e){ return e.t + '|' + e.type + '|' + (e.app || ''); });
-  union('sessions', function(x){ return x.start + '|' + x.app; });
+  // Tombstones first, so a session deleted in one copy stays deleted.
+  for (var dk in (o.deleted || {})) S.deleted[dk] = 1;
+  S.sessions = S.sessions.filter(function(x){ return !S.deleted[sKey(x)]; });
+  // The same pass can carry slightly different times in each copy, so match within 3 minutes.
+  (o.sessions || []).forEach(function(x){
+    if (!x || !x.app || S.deleted[sKey(x)]) return;
+    var near = nearSession(x.app, x.start);
+    if (!near){ S.sessions.push(x); added++; return; }
+    if (near.src === 'shortcut' && x.src !== 'shortcut') Object.assign(near, x);
+    else { if (!near.tag && x.tag) near.tag = x.tag; if (near.manualMin == null && x.manualMin != null) near.manualMin = x.manualMin; }
+  });
+  union('log', logKey);
   union('questionnaire', function(x){ return x.t; });
   union('questionsShown', function(x){ return x.t + '|' + x.id; });
   union('captures', function(x){ return x.t + '|' + x.text; });
-  S.events.sort(function(a, b){ return a.t - b.t; }); S.sessions.sort(function(a, b){ return a.start - b.start; });
+  S.events.sort(byT); S.log.sort(byT); S.sessions.sort(function(a, b){ return a.start - b.start; });
   S.questionnaire.sort(function(a, b){ return a.t - b.t; }); S.questionsShown.sort(function(a, b){ return a.t - b.t; });
   for (var id in (o.moves || {})){ var a = S.moves[id] = S.moves[id] || {}, b = o.moves[id]; if ((b.lastDone || 0) > (a.lastDone || 0)) a.lastDone = b.lastDone; }
   var op = (o.picks && o.picks.saved) || []; op.forEach(function(x){ if (!isSaved(x.id)){ S.picks.saved.push(x); added++; } });
   if (!S.personal && o.personal) S.personal = o.personal;
   if (Array.isArray(o.apps)){ ensureAppStore(); o.apps.forEach(function(x){ if (x && x.id && notRetired(x) && !storedApp(x.id)){ S.apps.push(x); added++; } }); }
   if (o.firstSeen && (!S.firstSeen || o.firstSeen < S.firstSeen)) S.firstSeen = o.firstSeen;
+  if ((o.lastShortcutBackup || 0) > (S.lastShortcutBackup || 0)) S.lastShortcutBackup = o.lastShortcutBackup;
+  if (o.settings && o.settings.windDown && !S.settings.windDown) S.settings.windDown = o.settings.windDown;
   if ((o.lastExport || 0) > (S.lastExport || 0)) S.lastExport = o.lastExport;
   S.streakBest = Math.max(S.streakBest || 0, o.streakBest || 0);
   var lq = latestQ(); if (lq && lq.answers.book){ S.book.title = lq.answers.book; if (lq.answers.page) S.book.page = lq.answers.page; }
@@ -1208,10 +1864,7 @@ document.addEventListener('click', function(e){
   var el = e.target.closest('[data-act]'); if (!el) return;
   var act = el.dataset.act, v = el.dataset.val;
   switch (act){
-    case 'tab': document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === el.dataset.tab); });
-      var ins = el.dataset.tab === 'insights'; $('#hubView').hidden = ins; $('#insightsView').hidden = !ins; if (ins) renderInsights(); window.scrollTo(0, 0); onScroll();
-      if (ins && !el.closest('.tabbar')){ var dc = $('#dataCard'); if (dc) setTimeout(function(){ dc.scrollIntoView({ behavior:'smooth', block:'start' }); }, 50); }
-      break;
+    case 'tab': showTab(el.dataset.tab, el.dataset.focus); break;
     case 'range': IN_RANGE = v; renderInsights(); break;
     case 'move': runMove(el.dataset.id, 'card'); break;
     case 'dismiss': dismissMove(el.dataset.id); break;
@@ -1278,10 +1931,64 @@ document.addEventListener('click', function(e){
     case 'pk-find': log('pick_find', null, { id:PK.cur.id });
       openExternal(PK.kind === 'books' ? 'https://www.google.com/search?q=' + encodeURIComponent(PK.cur.title + ' ' + PK.cur.by + ' book')
         : 'https://www.justwatch.com/us/search?q=' + encodeURIComponent(PK.cur.title)); break;
+    case 'backup-open': openBackup(); break;
+    case 'icloud-backup': icloudBackup(); break;
+    case 'export-csv': exportCSV(); break;
+    case 'run-sync': go('shortcuts://run-shortcut?name=' + encodeURIComponent('Hub Sync')); break;
+    case 'sheet-close': $('#sheetRoot').innerHTML = ''; if (!$('#dataView').hidden) renderData(); break;
+    case 'sheet-close-bg': if (e.target === el){ $('#sheetRoot').innerHTML = ''; } break;
+    case 'setup-open': openSetup(el.dataset.id); break;
+    case 'copy-url': if (navigator.clipboard) navigator.clipboard.writeText(hubURL()).then(function(){ toast('Copied the Hub address.'); }, function(){ toast(hubURL()); }); else toast(hubURL()); break;
+    case 'sc-test':
+      var tid = el.dataset.id;
+      if (tid === 'timer') go(shortcut('Hub Timer', '1|Hub test'));
+      else if (tid === 'open') go(shortcut('Hub Open', 'Notes'));
+      else if (tid === 'sync') go('shortcuts://run-shortcut?name=' + encodeURIComponent('Hub Sync'));
+      else if (tid === 'backup') icloudBackup();
+      break;
+    case 'd-range': DR = +v; DDAY = null; DLIM = 80; DEDIT = null; renderData(); break;
+    case 'd-filter': DF = v; DLIM = 80; refreshHistChips(); refreshHist(); break;
+    case 'd-day': var dt = +el.dataset.t; if (DDAY === dt) DDAY = null; else { DDAY = dt; DSPAN = +el.dataset.span || 1; } DLIM = 80; renderData(); break;
+    case 'd-day-clear': DDAY = null; renderData(); break;
+    case 'd-more': DLIM += 80; refreshHist(); break;
+    case 'd-edit': DEDIT = el.dataset.key; DDEL = null; var es = sessionByKey(DEDIT); DTAG = es && es.tag !== 'skipped' ? es.tag : null; refreshHist(); break;
+    case 'd-tag': DTAG = DTAG === v ? null : v; refreshHist(); break;
+    case 'd-cancel': DEDIT = null; DDEL = null; refreshHist(); break;
+    case 'd-save':
+      var sv = sessionByKey(el.dataset.key), mi = $('#dMin');
+      if (sv){
+        sv.tag = DTAG || sv.tag;
+        if (mi && mi.value !== '' && Math.round(+mi.value) !== Math.round(sessMin(sv))) sv.manualMin = clamp(+mi.value, 0, 600);
+        log('session_edited', sv.app, { start:sv.start }); toast('Saved.');
+      }
+      DEDIT = null; renderData(); break;
+    case 'd-del':
+      if (DDEL !== el.dataset.key){ DDEL = el.dataset.key; refreshHist(); break; }
+      var dv = sessionByKey(DDEL);
+      if (dv){ S.deleted[DDEL] = 1; S.sessions = S.sessions.filter(function(x){ return x !== dv; }); log('session_deleted', dv.app, { start:dv.start }); toast('Deleted.'); }
+      DEDIT = null; DDEL = null; renderData(); break;
+    case 'risk-hide': S.riskSeen = dayKey(T()); save(); renderPinned(); break;
+    case 'risk-move': S.riskSeen = dayKey(T()); log('risk_move', null, { move:el.dataset.id }); runMove(el.dataset.id, 'risk'); break;
+    case 'wd-hide': WD_HIDE = true; WD_FORCE = false; renderPinned(); break;
+    case 'wd-done':
+      var pi = $('#planInput'), plan = pi ? pi.value.trim() : '';
+      if (plan) S.captures.push({ t:T(), text:plan, kind:'plan' });
+      S.wdDone = nightKey(); WD_FORCE = false; log('winddown_done', null, { plan:!!plan }); toast(plan ? 'Saved for the morning. Good night.' : 'Good night.'); renderAll(); break;
+    case 'plan-done': case 'plan-skip':
+      var lp = lastPlan(); if (lp){ lp.done = act === 'plan-done' ? T() : -1; if (act === 'plan-done') log('plan_done', null, {}); else save(); }
+      if (act === 'plan-done') toast('Nice. That\'s the day started right.'); renderPinned(); break;
     case 'paste-load': var pb = $('#pasteBox'); if (pb && pb.value.trim()) importText(pb.value); else toast('Paste the settings text first.'); break;
   }
 });
-$('#capture') && document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.id === 'capInput'){ var b = $('[data-act="cap"][data-kind="business"]'); b && b.click(); } });
+$('#capture') && document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'capInput'){ var b = $('[data-act="cap"][data-kind="business"]'); b && b.click(); }
+  if (e.target.id === 'planInput'){ var w = $('[data-act="wd-done"]'); w && w.click(); }
+  if (e.target.id === 'histSearch') e.target.blur();
+});
+// History search updates only the list, so the keyboard stays up.
+document.addEventListener('input', function(e){ if (e.target.id === 'histSearch'){ DQ = e.target.value; DLIM = 80; refreshHist(); } });
+function refreshHistChips(){ document.querySelectorAll('[data-act="d-filter"]').forEach(function(b){ b.classList.toggle('on', b.dataset.val === DF); }); }
 
 /* ---------- scroll-linked drain ---------- */
 var raf = 0;
@@ -1346,6 +2053,8 @@ function seed(){
         var m = pick([5, 10, 15]);
         S.events.push({ t:ts + 5000, type:'unlock_passed', app:app, data:{ minutes:m, visit:visit } });
         S.sessions.push({ app:app, start:ts + 5000, passMin:m, tag:pick(tags), reelsEst:m * appById(app).reelsPerMin, lateNight:isLate(new Date(ts)) });
+        if (Math.random() < .8){ var used = m * (.5 + Math.random() * 1.2);
+          S.log.push({ t:ts + 8000, ev:'open', app:app, val:'pass' }, { t:ts + 8000 + Math.round(used * MIN), ev:'close', app:app, val:'' }); }
       } else {
         q.redirected = true;
         if (Math.random() < .6) S.events.push({ t:ts + 4000, type:'move_chosen', app:app, data:{ move:pick(ids), visit:visit } });
@@ -1353,7 +2062,11 @@ function seed(){
       }
     }
   }
+  for (var lk = 0; lk < 4; lk++){ var lt = dayStart(t - (1 + lk * 2) * DAY) + 15 * HOUR, la = pick(C.apps).id;
+    S.log.push({ t:lt, ev:'open', app:la, val:'pass' }, { t:lt + 7 * MIN, ev:'close', app:la, val:'' }); }
+  S.log.push({ t:dayStart(t - DAY) + 23 * HOUR, ev:'winddown', app:null, val:'' }, { t:dayStart(t - DAY) + 16 * HOUR, ev:'timer', app:'Study block', val:'25' });
   S.events.sort(function(a, b){ return a.t - b.t; }); S.questionsShown.sort(function(a, b){ return a.t - b.t; }); S.sessions.sort(function(a, b){ return a.start - b.start; });
+  S.log.sort(byT); S.firstSeen = Math.min(S.firstSeen || t, dayStart(t - 10 * DAY));
   save();
 }
 
@@ -1362,16 +2075,24 @@ function renderAll(){
   document.body.classList.toggle('late', isLate());
   renderHero(); renderToday(); renderPinned(); renderCheckin(); renderMoves(); renderCapture(); renderZone(); renderDebug();
   if (!$('#insightsView').hidden) renderInsights();
+  if (!$('#dataView').hidden) renderData();
   onScroll();
 }
 setBackground();
 startCheckin();
 renderAll();
+if (OPEN_TAB === 'data' || OPEN_TAB === 'insights') showTab(OPEN_TAB);
 if (RAWPICK){ var aip = parseAIPick(RAWPICK); if (aip) openAIPick(aip); else toast('The AI answer came back in a format the Hub could not read. Try again.'); }
+else if (BACKUP_OPEN) openBackup();
+else if (WD_FORCE){ var wdc = $('#wdCard'); if (wdc) setTimeout(function(){ wdc.scrollIntoView({ behavior:'smooth', block:'center' }); }, 300); }
 else if (recapDue()) openRecap();
 if (AUTO_ADDED && FROM) toast((AUTO_ADDED === 'new' ? 'Added ' : 'Brought back ') + appById(FROM).name + ' to your covered apps.');
+else if (BACKEDUP) toast('Backed up to iCloud Drive.');
+else if (SYNCED || (INGESTED && !FROM)) toast(INGESTED && INGESTED.added ? 'Synced ' + INGESTED.added + ' new lines from your shortcuts.' : 'Up to date. No new lines from your shortcuts.');
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
-window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn, openLink:openLink };
+window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn, openLink:openLink,
+  parseTime:parseTime, rowsFromCSV:rowsFromCSV, ingestRows:ingestRows, buildCSV:buildCSV, importText:importText, sessMin:sessMin, minDay:minDay,
+  riskWindows:riskWindows, attribution:attribution, weekStats:weekStats };
 // Offline support + ask the browser not to clear this data.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
