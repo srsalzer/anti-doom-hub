@@ -1,12 +1,20 @@
 // iPhone shortcuts and automations the Hub uses, with build steps.
 // The Hub shows these in Data > iPhone setup, with {HUB} filled in with its own address.
 // SHORTCUTS.md is generated from this file: node tools/build-shortcuts-md.js
+// Ready-made .shortcut files with the same logic: python3 tools/build-shortcuts.py, signed on a Mac with shortcuts/sign-all.sh.
 // Markup in steps: **bold** for action names, `code` for text to type.
 //
 // Log format: every shortcut writes lines to iCloud Drive/Shortcuts/Hub/pending.csv as
 //   time,event,app,value      e.g. 2026-12-10T21:42:05-05:00,close,instagram,
 // Hub Gate and Hub Sync send those lines to the Hub (#ingest=...) and move them to Hub/hub-log.csv.
 window.HUB_SHORTCUTS = {
+  // The fast way: ready-made files, signed on your Mac. Automations still have to be made on the iPhone.
+  files: [
+    'On your Mac, get the Hub\'s files: `git clone https://github.com/srsalzer/anti-doom-hub`, or download them from GitHub.',
+    'In Terminal, in that folder, run `bash shortcuts/sign-all.sh`. It signs each shortcut with your Apple account and opens it in Shortcuts.',
+    'Click **Add Shortcut** for each one. When it asks for your Hub\'s address, paste `{HUB}`. If a shortcut with that name already exists, choose **Replace**.',
+    'They sync to your iPhone through iCloud. Still do step 1 below (the Hub folder), then make the automations at the bottom.'
+  ],
   setup: [
     'In the **Files** app, open iCloud Drive › Shortcuts and make a folder named `Hub`. Inside it, make a folder named `backups`.',
     'Build the shortcuts below in order. Name each one exactly as shown, with the space (`Hub Log`, not `HubLog`). The Hub runs them by name.',
@@ -29,32 +37,32 @@ window.HUB_SHORTCUTS = {
       what:'Stands in front of your covered apps. During a pass it lets the app open. Otherwise it sends you to the Hub, along with your latest log lines and the check-in question.',
       input:'The app id, for example instagram (the automation sends it)',
       steps:[
+        '**Text**: `{HUB}` (your Hub\'s address).',
         '**Set Variable**: name it `App`, value **Shortcut Input**.',
         '**Get File from Folder**: folder **Shortcuts**, path `Hub/pass-[App].txt`. **Error If Not Found** off.',
-        '**Get Dates from Input**: File.',
-        '**If** Dates **is after** Current Date: **Run Shortcut** Hub Log with Text `open|[App]|pass`, then **Stop This Shortcut**. **End If**.',
+        '**If** File **has any value**: **Get Text from Input** File. **Format Date** Current Date, Custom format `yyyyMMddHHmmss`. **Calculate** Text **−** Formatted Date. **If** Calculation Result **is greater than** `0` (the pass is still running): **Run Shortcut** Hub Log with Text `open|[App]|pass`, then **Stop This Shortcut**. **End If**. **End If**.',
         '**Run Shortcut** Hub Log with Text `open|[App]|gate`.',
-        '**Text**: `{HUB}?from=[App]`, then **Set Variable** `Link` to it.',
+        '**Text**: `[Text from step 1]?from=[App]`, then **Set Variable** `Link` to it.',
         '**Get File from Folder**: `Hub/q-[App].txt`, Error If Not Found off. **If** File **has any value**: **URL Encode** File, **Text** `[Link]&checkin=1&q=[URL Encoded Text]`, **Set Variable** `Link`, **Delete Files** File (Confirm Before Deleting off). **End If**.',
         '**Get File from Folder**: `Hub/pending.csv`, Error If Not Found off. **If** File **has any value**: **Append to Text File** File to `Hub/hub-log.csv` (Make New Line on), **URL Encode** File, **Text** `[Link]#ingest=[URL Encoded Text]`, **Set Variable** `Link`, **Delete Files** File (Confirm off). **End If**.',
         '**Open URLs**: Link.'
       ] },
 
     { id:'pass', name:'Hub Pass', type:'shortcut', core:true,
-      what:'The Hub runs it when you take a pass. It saves when the pass ends, starts a timer, writes the next check-in question, and opens the app.',
+      what:'The Hub runs it when you take a pass. It saves when the pass ends, starts a timer, opens the app, and writes the next check-in question.',
       input:'Sent by the Hub: app|minutes|context',
       steps:[
         '**Split Text**: Shortcut Input, by Custom `|`.',
         '**Get Item from List**: First Item, then **Set Variable** `App`.',
         '**Get Item from List**: Item At Index `2` (from Split Text), then **Set Variable** `Minutes`.',
         '**Get Item from List**: Last Item (from Split Text), then **Set Variable** `Context`.',
-        '**Adjust Date**: Add [Minutes] **minutes** to Current Date. Then **Format Date** it as ISO 8601 with time.',
+        '**Adjust Date**: Add [Minutes] **minutes** to Current Date. Then **Format Date** it with Custom format `yyyyMMddHHmmss`.',
         '**Save File**: Formatted Date to **Shortcuts**, Ask Where to Save off, Subpath `Hub/pass-[App].txt`, **Overwrite If File Exists** on.',
         '**Run Shortcut** Hub Log with Text `pass|[App]|[Minutes]`.',
-        'Optional, needs Apple Intelligence: **Use Model** (On-Device) with the prompt `You help someone scroll less. Their context (goal; top moves; book; next exam; days left; tone): [Context]. Write one question under 18 words to ask when they come back from [App] after [Minutes] minutes. Match the tone. Reply with the question only.` Then **Save File** the Response to `Hub/q-[App].txt`, Overwrite on.',
         '**Start Timer**: [Minutes] minutes.',
         '**Dictionary**: `instagram` → `instagram://`, `youtube` → `youtube://`. Add a row for each covered app.',
-        '**Get Dictionary Value**: key [App] in Dictionary, then **Open URLs** with it.'
+        '**Get Dictionary Value**: key [App] in Dictionary. **If** it **has any value**: **Open URLs** with it. **Otherwise**: **Show Notification** `Open [App] yourself.` **End If**.',
+        'Optional, needs Apple Intelligence, and last so a failure can\'t block the pass: **Use Model** (On-Device) with the prompt `You help someone scroll less. Their context (goal; top moves; book; next exam; days left; tone): [Context]. Write one question under 18 words to ask when they come back from [App] after [Minutes] minutes. Match the tone. Reply with the question only.` Then **Save File** the Response to `Hub/q-[App].txt`, Overwrite on.'
       ] },
 
     { id:'timer', name:'Hub Timer', type:'shortcut',
@@ -105,6 +113,16 @@ window.HUB_SHORTCUTS = {
         '**Save File**: Shortcut Input to **Shortcuts**, Ask Where to Save off, Subpath `Hub/backups/hub-backup-[Formatted Date].json`, Overwrite on.',
         '**Open URLs**: `{HUB}?backedup=1`.',
         '**Otherwise**: **Open URLs** `{HUB}?backup=1`. **End If**.'
+      ] },
+
+    { id:'honcho', name:'Hub Honcho', type:'shortcut',
+      what:'Head Honcho\'s on-device brain. The Hub sends your question with a short summary of your data. Apple\'s on-device model answers, and the answer comes back to the Hub. Nothing leaves your phone. Run it on its own, or say "Hub Honcho" to Siri, to ask by voice.',
+      input:'Sent by the Hub: a prompt. With no input, it asks you for a question.',
+      steps:[
+        '**If** Shortcut Input **has any value**:',
+        '**Use Model**: On-Device, prompt **Shortcut Input**, Follow Up off.',
+        '**URL Encode**: Response. **Open URLs**: `{HUB}?tab=honcho#honcho=[URL Encoded Text]`.',
+        '**Otherwise**: **Ask for Input** (Text) `What do you want to ask Head Honcho?`. **URL Encode** Provided Input. **Open URLs**: `{HUB}?tab=honcho&ask=[URL Encoded Text]`. **End If**.'
       ] },
 
     { id:'a-gate', name:'Gate automation', type:'automation', core:true,

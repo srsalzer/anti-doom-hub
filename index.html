@@ -120,7 +120,7 @@ label.f{display:block;font-size:14px;font-weight:600;color:var(--text2);margin:1
 /* Tab bar */
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 12px);display:flex;gap:4px;padding:5px;border-radius:999px;
   background:rgba(30,32,40,.55);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);z-index:20}
-.tabbar button{padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;color:var(--text2)}
+.tabbar button{padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;color:var(--text2)}
 .tabbar button.on{background:rgba(255,255,255,.9);color:#111}
 
 /* Sheet */
@@ -252,6 +252,44 @@ details.sc ol,.setup-ol{margin:8px 0 6px;padding-left:20px;font-size:14px;line-h
 details.sc li,.setup-ol li{margin:6px 0}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .sheet h3.sub{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:22px 0 4px}
+/* Head Honcho */
+.hh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 2px 0}
+.hh-top .btn{min-height:36px;padding:6px 14px;font-size:14px}
+.hh-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.hh-tag{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;background:linear-gradient(90deg,var(--h3),var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hh-bcard{border-top:1px solid var(--stroke);padding:12px 0 2px}
+.hh-bcard:first-of-type{border-top:0}
+.hh-bcard .bt{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:16px;line-height:1.3}
+.hh-bcard .bt i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.hh-bcard .bb{font-size:14px;color:var(--text2);margin-top:3px;white-space:pre-line}
+.hh-bbtn{margin-top:8px;min-height:38px;font-size:14px;padding:8px 14px}
+.hh-thread{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.hh-msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.42;background:var(--glass);border:1px solid var(--stroke);align-self:flex-start;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);overflow-wrap:anywhere}
+.hh-msg.me{align-self:flex-end;background:rgba(255,255,255,.9);color:#111;border-color:transparent;border-bottom-right-radius:6px}
+.hh-msg.hh{border-bottom-left-radius:6px}
+.hh-msg.pro{border-color:color-mix(in srgb,var(--h3) 55%,transparent)}
+.hh-msg .hh-tag{display:block;margin-bottom:3px}
+.hh-act{margin-top:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--stroke)}
+.hh-act .hh-what{font-weight:700;margin-top:3px}
+.hh-act .row{margin-top:8px}
+.hh-act.done{color:var(--read);font-weight:600;font-size:14px;padding:8px 10px}
+.hh-act.no{color:var(--text3);font-size:14px;padding:8px 10px}
+.hh-fb{display:flex;gap:4px;margin-top:6px}
+.hh-fb button{font-size:13px;padding:3px 7px;border-radius:8px;opacity:.4;filter:grayscale(1)}
+.hh-fb button.on{opacity:1;filter:none;background:rgba(255,255,255,.14)}
+.hh-steps,.hh-blocks{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--text2)}
+.hh-steps li,.hh-blocks li{margin:3px 0}
+.hh-score .list li{font-size:14px}
+.hh-score .list li span:first-child{flex:none;width:104px}
+.hh-score .list li span:last-child{text-align:right}
+.hh-chips .chip{font-size:14px;min-height:34px;padding:6px 11px}
+.hh-compose{display:flex;gap:8px;margin-top:12px;padding:6px;border-radius:999px;position:sticky;bottom:calc(var(--sab) + 70px);z-index:5;
+  background:rgba(22,24,32,.72);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.hh-compose input[type=text]{flex:1;border-radius:999px;padding:10px 14px;background:rgba(0,0,0,.25)}
+.hh-compose .btn{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px;font-weight:800}
+.tabbar button{position:relative}
+.hh-badge{position:absolute;top:0;right:2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#ff453a;color:#fff;font-size:11px;font-weight:800;line-height:17px;text-align:center}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -277,8 +315,11 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,2
 
 <div class="wrap" id="dataView" hidden></div>
 
+<div class="wrap" id="honchoView" hidden></div>
+
 <nav class="tabbar">
   <button data-act="tab" data-tab="hub" class="on">Hub</button>
+  <button data-act="tab" data-tab="honcho">Honcho<span class="hh-badge" id="hhBadge" hidden>0</span></button>
   <button data-act="tab" data-tab="insights">Insights</button>
   <button data-act="tab" data-tab="data">Data</button>
 </nav>
@@ -400,6 +441,14 @@ function trimOld(days){
   S.questionsShown = S.questionsShown.filter(function(e){ return e.t > qcut; });
   S.sessions = S.sessions.filter(function(e){ return e.start > cut; });
   S.log = S.log.filter(function(r){ return r.t > cut; });
+  if (S.honcho) hhTrim();
+}
+function hhTrim(){
+  var h = hh(), t = T(), k;
+  h.plan = h.plan.filter(function(b){ return b.at > t - 60 * DAY; });
+  for (k in h.usage) if (parseDate(k) < t - 90 * DAY) delete h.usage[k];
+  for (k in h.sent) if (h.sent[k] < t - 30 * DAY) delete h.sent[k];
+  if (h.thread.length > 300) h.thread.splice(0, h.thread.length - 300);
 }
 function save(){
   trimOld(KEEP_DAYS); CACHE = {};
@@ -447,12 +496,12 @@ function parseTime(s){
   if (/^\d{13}$/.test(s)) return +s;
   if (/^\d{10}(\.\d+)?$/.test(s)) return Math.round(+s * 1000);
   s = s.replace(/(T\d\d:\d\d(?::\d\d(?:\.\d+)?)?) (\d\d:?\d\d)$/, '$1+$2'); // a "+" that a URL turned into a space
-  var m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d?):(\d\d)(?::(\d\d))?(?:\.\d+)?)? ?(Z|[+-]\d\d:?\d\d)?$/i);
+  var m = s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d?):(\d\d)(?::(\d\d))?(?:\.(\d+))?)? ?(Z|[+-]\d\d:?\d\d)?$/i);
   if (m){
-    var y = +m[1], mo = +m[2] - 1, d = +m[3], hh = +(m[4] || 0), mi = +(m[5] || 0), ss = +(m[6] || 0);
-    if (!m[7]) return new Date(y, mo, d, hh, mi, ss).getTime();
-    var off = 0; if (m[7].toUpperCase() !== 'Z'){ var o = m[7].replace(':', ''); off = (o.charAt(0) === '-' ? -1 : 1) * (+o.slice(1, 3) * 60 + +o.slice(3, 5)); }
-    return Date.UTC(y, mo, d, hh, mi, ss) - off * MIN;
+    var y = +m[1], mo = +m[2] - 1, d = +m[3], hh = +(m[4] || 0), mi = +(m[5] || 0), ss = +(m[6] || 0), ms = m[7] ? Math.round(+('0.' + m[7]) * 1000) : 0;
+    if (!m[8]) return new Date(y, mo, d, hh, mi, ss, ms).getTime();
+    var off = 0; if (m[8].toUpperCase() !== 'Z'){ var o = m[8].replace(':', ''); off = (o.charAt(0) === '-' ? -1 : 1) * (+o.slice(1, 3) * 60 + +o.slice(3, 5)); }
+    return Date.UTC(y, mo, d, hh, mi, ss, ms) - off * MIN;
   }
   var tm = '(?: (\\d{1,2}):(\\d\\d)(?::(\\d\\d))? ?([ap]\\.?m\\.?)?)?$';
   m = s.match(new RegExp('^(\\d{1,2})[/.](\\d{1,2})[/.](\\d{2,4})' + tm, 'i'));
@@ -499,6 +548,16 @@ function rowsFromCSV(txt){
   return { kind:'log', rows:out, bad:bad };
 }
 function nearSession(app, t){ for (var i = 0; i < S.sessions.length; i++){ var s = S.sessions[i]; if (s.app === app && Math.abs(s.start - t) < 3 * MIN) return s; } return null; }
+// The same pass in two copies: the same start (within a second, for older exports), or one copy's own record
+// and the other's shortcut log line a little apart. Two passes you took minutes apart stay two passes.
+function sameSession(x){
+  for (var i = 0; i < S.sessions.length; i++){
+    var s = S.sessions[i]; if (s.app !== x.app) continue;
+    if (Math.abs(s.start - x.start) < 1000) return s;
+    if (Math.abs(s.start - x.start) < 3 * MIN && (s.src === 'shortcut') !== (x.src === 'shortcut')) return s;
+  }
+  return null;
+}
 // A pass line with no matching session here means the pass came from the other copy (or before an update): add it.
 function sessionFromPass(r){
   if (nearSession(r.app, r.t) || S.deleted[r.t + '|' + r.app]) return false;
@@ -529,6 +588,8 @@ function hashParam(k){
 var RAWINGEST = hashParam('ingest') || params.get('ingest'), INGESTED = null;
 var WD_FORCE = params.get('winddown') === '1', BACKUP_OPEN = params.get('backup') === '1', BACKEDUP = params.get('backedup') === '1';
 var SYNCED = params.get('synced') === '1', OPEN_TAB = params.get('tab');
+// Head Honcho: #honcho= is the on-device model's answer (from the Hub Honcho shortcut), ?ask= a question from Siri.
+var HH_RET = hashParam('honcho'), HH_ASK = params.get('ask');
 if (RAWINGEST){ try { var pr = rowsFromCSV(RAWINGEST); if (pr.rows.length) INGESTED = ingestRows(pr.rows, 'shortcut'); } catch(e){} }
 if (BACKEDUP){ S.lastExport = T(); S.lastShortcutBackup = T(); log('export', null, { via:'shortcut' }); }
 var FROM = appSlug(params.get('from')) || null, AUTO_ADDED = null;
@@ -901,7 +962,7 @@ function renderPinned(){
       (S.lastExport ? 'Last backup was ' + daysBetween(S.lastExport, T()) + ' days ago.' : 'Safari can clear site data, and this is the only copy.') +
       '</div></div><button class="btn primary" data-act="backup-open">Back up</button></div>';
   }
-  h += planCardHTML() + windDownCardHTML();
+  h += hhHubCard() + planCardHTML() + windDownCardHTML();
   if (!showWindDown()) h += riskCardHTML();
   if (QN_FORCE || (questionnaireDue() && !QN_LATER)){
     if (QN_OPEN || QN_FORCE) h += questionnaireHTML();
@@ -1545,7 +1606,8 @@ function realCard(a, b){
 
 /* history */
 var HKIND = { redirect_shown:'opens', unlock_cancelled:'opens', move_chosen:'moves', breathe_done:'moves', pick_started:'moves', pick_saved:'moves',
-  checkin_answer:'checkins', questionnaire:'checkins', winddown_done:'moves', plan_done:'moves', sync:'shortcuts', export:'other', budget_set:'other' };
+  checkin_answer:'checkins', questionnaire:'checkins', winddown_done:'moves', plan_done:'moves', sync:'shortcuts', export:'other', budget_set:'other',
+  plan_set:'moves', plan_block:'moves', winddown_set:'other', move_hidden:'other' };
 function historyItems(a, b){
   var items = [], lost = {};
   S.events.forEach(function(e){ if (e.type === 'unlock_passed' && e.data.visit) lost[e.data.visit] = 1; });
@@ -1595,7 +1657,11 @@ function histText(it){
     case 'plan_done': return { title:'Did the planned first move', detail:'' };
     case 'sync': return { title:'Synced ' + d0.added + ' lines from shortcuts', detail:d0.sessions ? d0.sessions + ' passes added' : '' };
     case 'export': return { title:'Backed up', detail:d0.via === 'shortcut' ? 'iCloud Drive' : '' };
-    case 'budget_set': return { title:'Budget set to ' + d0.min + ' min', detail:'' };
+    case 'budget_set': return { title:'Budget set to ' + d0.min + ' min', detail:d0.via === 'honcho' ? 'Head Honcho' : '' };
+    case 'plan_set': return { title:d0.blocks ? 'Planned ' + d0.blocks + (d0.blocks === 1 ? ' block' : ' blocks') : 'Planned tomorrow\'s first move', detail:d0.via === 'honcho' ? 'Head Honcho' : '' };
+    case 'plan_block': return { title:(d0.state === 'done' ? 'Did a planned block: ' : 'Skipped a planned block: ') + (d0.move ? moveName(d0.move) : 'focus'), detail:'Head Honcho' };
+    case 'winddown_set': return { title:'Wind-down moved to ' + d0.at, detail:'Head Honcho' };
+    case 'move_hidden': return { title:'Hid ' + moveName(d0.move) + ' for a week', detail:'Head Honcho' };
   }
   return { title:e.type, detail:'' };
 }
@@ -1666,6 +1732,7 @@ function lastSeen(id){
     case 'a-winddown': return lastOf('winddown');
     case 'a-backup': return S.lastBackupPrompt || 0;
     case 'a-nudge': return lastOf('nudge');
+    case 'honcho': return Math.max(hh().lastAI || 0, hh().lastSiri || 0);
   }
   return 0;
 }
@@ -1681,7 +1748,7 @@ function fmtStep(str){
   str = String(str).replace(/\{HUB\}/g, hubURL()).replace(/\{WINDDOWN\}/g, fmtTime(new Date(2000, 0, 1, hm(windDownTime()) / 60 | 0, hm(windDownTime()) % 60))).replace(/\{RISK\}/g, risk);
   return esc(str).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
 }
-var TESTS = { timer:'Starts a 1 minute timer', open:'Opens Notes', sync:'Sends the log and comes back', backup:'Saves a backup to iCloud Drive' };
+var TESTS = { timer:'Starts a 1 minute timer', open:'Opens Notes', sync:'Sends the log and comes back', backup:'Saves a backup to iCloud Drive', honcho:'Asks the on-device model for one line and comes back' };
 function openSetup(focus){
   var SC = window.HUB_SHORTCUTS || { setup:[], list:[] };
   function det(x){
@@ -1696,6 +1763,8 @@ function openSetup(focus){
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="title" style="font-size:28px;margin:0">iPhone setup</h1><button class="btn" data-act="sheet-close">Done</button></div>' +
     '<div class="small muted" style="margin-top:6px">These shortcuts connect the Hub to your apps, Focus, timers and iCloud Drive. Everything stays on your phone.</div>' +
     '<div class="small" style="margin-top:10px">Hub address: <code>' + esc(hubURL()) + '</code> <button class="small" style="color:var(--study);font-weight:600" data-act="copy-url">Copy</button></div>' +
+    (SC.files && SC.files.length ? '<h3 class="sub">The fast way: ready-made files</h3><ol class="setup-ol">' + SC.files.map(function(st){ return '<li>' + fmtStep(st) + '</li>'; }).join('') + '</ol>' +
+      '<div class="tiny">Or build them by hand below. Automations can\'t be shared as files, so those are always made on the iPhone.</div>' : '') +
     '<h3 class="sub">First, once</h3><ol class="setup-ol">' + SC.setup.map(function(st){ return '<li>' + fmtStep(st) + '</li>'; }).join('') + '</ol>' +
     '<h3 class="sub">Shortcuts</h3>' + SC.list.filter(function(x){ return x.type === 'shortcut'; }).map(det).join('') +
     '<h3 class="sub">Automations</h3>' + SC.list.filter(function(x){ return x.type === 'automation'; }).map(det).join('') +
@@ -1722,11 +1791,955 @@ function icloudBackup(){
 }
 function showTab(tab, focus){
   document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
-  $('#hubView').hidden = tab !== 'hub'; $('#insightsView').hidden = tab !== 'insights'; $('#dataView').hidden = tab !== 'data';
+  $('#hubView').hidden = tab !== 'hub'; $('#insightsView').hidden = tab !== 'insights'; $('#dataView').hidden = tab !== 'data'; $('#honchoView').hidden = tab !== 'honcho';
   if (tab === 'insights') renderInsights();
   if (tab === 'data') renderData();
+  if (tab === 'honcho') renderHoncho();
+  if (tab === 'hub') renderPinned();
   window.scrollTo(0, 0); onScroll();
   if (focus){ var el = $('#' + focus); if (el) setTimeout(function(){ el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 50); }
+}
+
+/* ---------- Head Honcho: one agent that sees the whole Hub ---------- */
+// Code first, AI second. Rules read your data, plan and suggest. Apple's on-device model (the Hub Honcho shortcut)
+// only writes when no rule fits, and only after a tap. It asks before it changes anything, and some things it never does.
+var HH_PINGS = 5;
+var HH_TIERS = [
+  ['Does freely', 'Reads your whole Hub, does the math, finds your risky hours, plans and suggests.'],
+  ['Asks first', 'Starting a timer or move, changing your budget or wind-down, adding plans, backing up. You see the exact action, then tap.'],
+  ['Never', 'Gives passes, skips the unlock steps, opens a covered app, deletes your data or sends it anywhere. Even if you ask.']
+];
+var HH_CHIPS = ['How am I doing?', 'Should I scroll?', 'Plan my night', 'Plan my week', 'Weekly scorecard', 'Why do I scroll?', 'What can you do?'];
+var HH_ALIAS = {
+  study:['study','studying','homework','school work','revise','revision','focus block','deep work'],
+  smallstep:['smallest step','small step','tiny step'],
+  read:['read','reading','book','books','pages'],
+  gym:['gym','workout','work out','exercise','lifting','run','running','walk'],
+  idea:['business idea','brainstorm'],
+  friend:['friend','friends','text someone','call someone'],
+  breathe:['breathe','breathing','calm down','meditate','meditation'],
+  sleep:['sleep','bed','bedtime'],
+  pick:['movie','film','something to watch','book or movie']
+};
+var HH_DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+var HH_NEVER = {
+  pass:'No passes from me, ever. They only come through the gate, steps and all, because the moment you want one is the moment you\'re least objective. If you still want to scroll, open the app and let the gate ask.',
+  gate:'I can\'t switch off the gate, the hold or your budget. That friction is the point. If your budget is wrong, I can change it: say "set my budget to 30".',
+  del:'I never delete your data. You can delete a single pass yourself in Data › History.',
+  send:'I don\'t send your data anywhere. Exports are in Data › Files and backups, and you choose where they go.'
+};
+var HH_VIEW = { clear:false, more:false };
+var HH_KIND_NAME = { overview:'"how am I doing" answers', should:'"should I scroll" answers', stats:'stat answers', feel:'mood suggestions', week:'week plans', plan:'plan reminders', budget:'budget check-ins',
+  overrun:'overrun check-ins', late:'late-night check-ins', drift:'drift check-ins', streak:'streak check-ins', setup:'setup check-ins', score:'scorecards', ai:'AI answers', why:'"why" answers', when:'"when" answers',
+  'brief:today':'the first brief card', 'brief:due':'the "due" brief card', 'brief:urgent':'the "urgent" brief card', 'brief:waiting':'the "waiting on you" brief card', 'brief:heads':'the heads-up brief card' };
+
+/* state */
+function hh(){
+  var h = S.honcho;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) h = S.honcho = {};
+  ['thread', 'plan', 'scores'].forEach(function(k){ if (!Array.isArray(h[k])) h[k] = []; });
+  ['fb', 'usage', 'set', 'sent'].forEach(function(k){ if (!h[k] || typeof h[k] !== 'object' || Array.isArray(h[k])) h[k] = {}; });
+  if (typeof h.profile !== 'string') h.profile = '';
+  return h;
+}
+function hhSl(){ var nf = nextFinal(); return { nextFinal:nf ? nf.course : 'your next final', book:S.book.title, page:S.book.page }; }
+function hhTitle(mv){ return fill(mv.title, hhSl()) || mv.title; }
+function hhUse(){ var u = hh().usage, k = dayKey(T()); return u[k] = u[k] || { asks:0, ai:0, pings:0 }; }
+function hhPingCap(){ var s = hh().set.pings; return s != null && s !== '' && isFinite(+s) ? clamp(+s, 0, 12) : (hhProfile().pings || HH_PINGS); }
+function hhAIOn(){ return hh().set.ai !== false; }
+function hhPush(m){
+  var th = hh().thread;
+  m.id = m.id || 'm' + T().toString(36) + Math.random().toString(36).slice(2, 6); m.t = m.t || T();
+  th.push(m); if (th.length > 300) th.splice(0, th.length - 300);
+  return m;
+}
+function hhMsg(id){ var th = hh().thread; for (var i = th.length - 1; i >= 0; i--) if (th[i].id === id) return th[i]; return null; }
+function hhPending(){
+  var th = hh().thread;
+  for (var i = th.length - 1; i >= 0 && i >= th.length - 4; i--){ var m = th[i]; if (m.who === 'hh' && m.act && !m.act.free && !m.act.state) return m; }
+  return null;
+}
+function hhUnread(){ return hh().thread.filter(function(m){ return m.proactive && !m.read; }); }
+
+/* text helpers */
+function hhNorm(s){ return String(s || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^a-z0-9:'%\s\-\/.?!,@]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function hhNums(t){
+  var w = { five:5, ten:10, fifteen:15, twenty:20, thirty:30, forty:40, fifty:50, sixty:60, ninety:90 };
+  return t.replace(/\bhalf an hour\b/g, '30 min').replace(/\b(an|one) hour\b/g, '60 min').replace(/\btwenty[ -]five\b/g, '25').replace(/\bforty[ -]five\b/g, '45')
+    .replace(/\b(five|ten|fifteen|twenty|thirty|forty|fifty|sixty|ninety)\b/g, function(x){ return w[x]; });
+}
+function hhRe(w){ return String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function hhMin(m){ m = Math.round(m); return m >= 90 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + ' min'; }
+function hhRich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+function hhCmp(cur, prev, label){ if (!prev) return ''; var d = Math.round((cur - prev) / prev * 100); return d === 0 ? ' (same as ' + label + ')' : ' (' + (d < 0 ? 'down ' : 'up ') + Math.abs(d) + '% from ' + label + ')'; }
+function hhTime(day, h, m){ var d = new Date(day); d.setHours(h, m, 0, 0); return d.getTime(); }
+function hhDayName(t){ var d = daysBetween(T(), t); return d === 0 ? 'today' : d === 1 ? 'tomorrow' : new Date(t).toLocaleDateString('en-US', { weekday:'long' }); }
+function hhWhenText(t){ var dn = hhDayName(t); return (dn === 'today' ? (new Date(t).getHours() >= 17 ? 'tonight' : 'today') : dn) + ' at ' + fmtTime(new Date(t)); }
+function hhTone(neutral, blunt, gentle){ var t = hhProfile().tone; return t === 'blunt' && blunt ? blunt : t === 'gentle' && gentle ? gentle : neutral; }
+
+/* what you told it: a plain-text profile it reads every time */
+function hhProfile(){
+  var p = ' ' + hhNorm(hh().profile) + ' ', o = { tone:null, mute:{}, boost:{}, pings:null, brief:true };
+  if (/\b(blunt|direct|harsh|no fluff|straight up|tough love|brutal)/.test(p)) o.tone = 'blunt';
+  else if (/\b(gentle|kind|nice|nicer|soft|encourag)/.test(p)) o.tone = 'gentle';
+  if (/\b(fewer|less|quiet|not many)\b[^.]*\b(messages|pings|notifications|check-?ins|nudges)\b/.test(p)) o.pings = 3;
+  if (/\b(no|skip|don't want|dont want|turn off)\b[^.]*\bbrief/.test(p)) o.brief = false;
+  Object.keys(HH_ALIAS).forEach(function(id){
+    var mv = moveDef(id); if (!mv) return;
+    HH_ALIAS[id].concat([mv.title.toLowerCase()]).forEach(function(w){
+      var a = hhRe(w);
+      if (new RegExp("\\b(no|not|don't|dont|never|hate|skip|stop suggesting|less|can't|cant|without)\\s+(?:\\w+\\s+){0,2}" + a + '\\b').test(p)) o.mute[id] = 1;
+      else if (new RegExp('\\b(more|love|like|prioriti[sz]e|focus on|want to|need to)\\s+(?:\\w+\\s+){0,2}' + a + '\\b|\\b' + a + ' first\\b').test(p)) o.boost[id] = 1;
+    });
+  });
+  for (var k in o.mute) delete o.boost[k];
+  return o;
+}
+function hhForReason(r){
+  var pr = hhProfile(), l = C.moves.filter(function(m){ return m.reasons && m.reasons[r] && !pr.mute[m.id]; });
+  l.sort(function(a, b){ return hhPlanScore(b, isLate()) - hhPlanScore(a, isLate()); });
+  return l[0] ? moveObj(l[0].id) : null;
+}
+function hhFbScore(k){ var f = hh().fb[k]; return f ? (f.up || 0) - (f.down || 0) : 0; }
+function hhMuted(k){ return hhFbScore(k) <= -3; }
+
+/* moves, tuned by your profile and thumbs */
+function hhMoves(){
+  var pr = hhProfile();
+  return scoreMoves().filter(function(m){ return !pr.mute[m.id]; }).map(function(m){
+    return Object.assign({}, m, { hs:m.score + (pr.boost[m.id] ? 4 : 0) + 2 * hhFbScore('move:' + m.id) });
+  }).sort(function(a, b){ return b.hs - a.hs; });
+}
+function hhTop(f){ var l = hhMoves().filter(f || function(){ return true; }); return l[0] || null; }
+function hhMoveAct(m){
+  if (!m || !m.mv) return null; var a = m.mv.action || {};
+  return { type:'move', id:m.id, free:a.type === 'breathe' || a.type === 'picker' || a.type === 'capture',
+    label:a.type === 'timer' ? 'Start a ' + a.minutes + '-minute timer: ' + m.title : a.type === 'open' ? 'Open ' + (a.app || 'the app') + ' for: ' + m.title
+      : a.type === 'breathe' ? 'One minute of box breathing' : a.type === 'picker' ? 'Find me a book or movie' : a.type === 'capture' ? 'Write one business idea' : 'Log ' + m.title + ' as done' };
+}
+function hhMoveIn(t){
+  var best = null, bl = 0;
+  Object.keys(HH_ALIAS).forEach(function(id){ if (!moveDef(id)) return; HH_ALIAS[id].forEach(function(w){ if (w.length > bl && new RegExp('\\b' + hhRe(w) + '\\b').test(t)){ best = id; bl = w.length; } }); });
+  C.moves.forEach(function(mv){ var w = hhNorm(hhTitle(mv)); if (w.length > bl && w.length > 2 && t.indexOf(w) >= 0){ best = mv.id; bl = w.length; } });
+  return best;
+}
+function hhPlanScore(mv, late){
+  var pr = hhProfile(), st = S.moves[mv.id] || {}, mm = moreMap(), more = moreOf().map(function(x){ return mm[x]; }), s = mv.base || 0;
+  if (late) s += mv.night === 'yes' ? 6 : mv.night === 'no' ? -6 : 0;
+  if (pr.boost[mv.id]) s += 4; if (more.indexOf(mv.id) >= 0) s += 3;
+  s += 2 * hhFbScore('move:' + mv.id);
+  if (!st.lastDone || T() - st.lastDone > 3 * DAY) s += 1;
+  return s;
+}
+// The best plannable move for a time of day: timers, apps and logged moves, never sleep, nothing you muted.
+function hhMoveFor(hour, used){
+  var pr = hhProfile(), late = hour >= 21 || hour < 6;
+  var list = C.moves.filter(function(mv){
+    var a = mv.action || {};
+    return !pr.mute[mv.id] && (used || []).indexOf(mv.id) < 0 && ['timer', 'open', 'log'].indexOf(a.type) >= 0 && !mv.onlyWhenReason && mv.id !== 'sleep' &&
+      !(late && mv.night === 'no') && !(mv.after && hour * 60 < hm(mv.after));
+  });
+  list.sort(function(a, b){ return hhPlanScore(b, late) - hhPlanScore(a, late); });
+  return list[0] || null;
+}
+
+/* time words */
+function hhRange(t, def){
+  var t0 = today0(), n = T() + 1, m, i;
+  if (/\byesterday\b/.test(t)) return { a:dayStart(t0 - 12 * HOUR), b:t0, label:'yesterday' };
+  if (/\blast week\b/.test(t)){ var ws = weekStart(T()); return { a:weekStart(ws - 12 * HOUR), b:ws, label:'last week' }; }
+  if (/\bthis week\b/.test(t)) return { a:weekStart(T()), b:n, label:'this week' };
+  if ((m = t.match(/\b(?:last|past) (\d{1,3}) days?\b/))) return { a:rangeStart(clamp(+m[1], 1, 365)), b:n, label:'the last ' + clamp(+m[1], 1, 365) + ' days' };
+  if (/\blast month\b/.test(t)){ var d = new Date(t0); d.setDate(1); var e = d.getTime(); d.setMonth(d.getMonth() - 1); return { a:d.getTime(), b:e, label:'last month' }; }
+  if (/\bthis month\b/.test(t)){ var d2 = new Date(t0); d2.setDate(1); return { a:d2.getTime(), b:n, label:'this month' }; }
+  if (/\b(month|30 days)\b/.test(t)) return { a:rangeStart(30), b:n, label:'the last 30 days' };
+  if (/\b(all time|ever|since (i )?start)/.test(t)) return { a:dayStart(S.firstSeen || T()), b:n, label:'since you started' };
+  for (i = 0; i < 7; i++) if (new RegExp('\\b' + HH_DAYS[i] + '\\b').test(t)){
+    var d3 = t0; while (new Date(d3).getDay() !== i) d3 = dayStart(d3 - 12 * HOUR);
+    if (d3 === t0 && /\blast\b/.test(t)) d3 = dayStart(d3 - 6 * DAY - 12 * HOUR);
+    return { a:d3, b:d3 === t0 ? n : nextDay(d3), label:d3 === t0 ? 'today' : 'on ' + cap(HH_DAYS[i]) };
+  }
+  if (/\b(week|7 days|seven days)\b/.test(t)) return { a:rangeStart(7), b:n, label:'the last 7 days' };
+  if (/\b(today|tonight)\b/.test(t) || def !== 'week') return { a:t0, b:n, label:'today' };
+  return { a:rangeStart(7), b:n, label:'the last 7 days' };
+}
+function hhPrev(r){
+  var t0 = today0();
+  if (r.label === 'today'){ var y = dayStart(t0 - 12 * HOUR); return { a:y, b:y + (T() - t0), label:'this time yesterday' }; }
+  if (r.label === 'this week'){ var pw = weekStart(r.a - 12 * HOUR); return { a:pw, b:pw + (T() - r.a), label:'this point last week' }; }
+  var span = r.b - r.a; return { a:r.a - span, b:r.a, label:'the period before' };
+}
+function hhWhen(t){
+  var m = t.match(/\b(?:at|@|around|by)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/) || t.match(/\b(\d{1,2}):(\d\d)\s*(am|pm)?\b/) || t.match(/\b(\d{1,2})()\s*(am|pm)\b/);
+  var day = today0(), i, at;
+  if (/\btomorrow\b/.test(t)) day = nextDay(day);
+  else for (i = 0; i < 7; i++) if (new RegExp('\\b' + HH_DAYS[i] + '\\b').test(t)){ var d = nextDay(day); while (new Date(d).getDay() !== i) d = nextDay(d); day = d; break; }
+  if (m){
+    var h = +m[1], mi = +(m[2] || 0), ap = m[3];
+    if (h > 23 || mi > 59) return null;
+    if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+    if (!ap && h < 12 && (h <= 7 || /\b(tonight|evening|night)\b/.test(t))) h += 12;
+    at = hhTime(day, h, mi);
+  } else if (/\b(tonight|this evening)\b/.test(t)) at = hhTime(day, 20, 30);
+  else if (/\bmorning\b/.test(t)) at = hhTime(day, 8, 0);
+  else if (/\bafternoon\b/.test(t)) at = hhTime(day, 15, 0);
+  else return null;
+  if (at < T() - 5 * MIN && day === today0()) at = hhTime(nextDay(day), new Date(at).getHours(), new Date(at).getMinutes());
+  return at;
+}
+function hhDur(t){
+  var m = t.match(/\b(\d{1,3})\s*-?\s*(?:min|mins|minute|minutes)\b/); if (m) return clamp(+m[1], 1, 180);
+  m = t.match(/\b(\d(?:\.\d)?)\s*(?:h|hr|hrs|hour|hours)\b/); if (m) return clamp(Math.round(+m[1] * 60), 1, 180);
+  return null;
+}
+
+/* reading your data */
+function hhRiskFor(dow){
+  var hours = new Array(24).fill(0), n = 0, i, best = -1, bi = -1;
+  urges(today0() - 56 * DAY).forEach(function(t){ var d = new Date(t); if (d.getDay() === dow){ hours[d.getHours()]++; n++; } });
+  if (n < 4) return riskWindows()[0] || null;
+  for (i = 0; i < 24; i++){ var s = hours[i] + hours[(i + 1) % 24]; if (s > best){ best = s; bi = i; } }
+  return best >= 2 ? { start:bi, end:(bi + 2) % 24, n:best, share:pct(best, n) } : (riskWindows()[0] || null);
+}
+function hhGuardMins(rk){ return rk.start < 6 ? hm(windDownTime()) - 20 : rk.start * 60 - 15; }
+// The next good moment for a planned move: just before your risky hour, else 6 PM.
+function hhGuardTime(){
+  var rw = riskWindows(), d = today0(), out = [];
+  [d, nextDay(d)].forEach(function(day){
+    if (rw[0]){ var g = hhGuardMins(rw[0]); out.push(hhTime(day, Math.floor(g / 60), g % 60)); }
+    else out.push(hhTime(day, 18, 0));
+  });
+  return out.filter(function(x){ return x > T() + 15 * MIN; }).sort(function(a, b){ return a - b; })[0];
+}
+// A sensible time for one move: before your risky hour, unless that's late and the move isn't for nights.
+function hhSlotFor(mv){
+  var g = hhGuardTime(), gh = g ? new Date(g).getHours() : null;
+  if (g && !(mv && mv.night === 'no' && (gh >= 21 || gh < 6))) return g;
+  var d = today0(); return [hhTime(d, 17, 30), hhTime(nextDay(d), 17, 30)].filter(function(x){ return x > T() + 15 * MIN; })[0];
+}
+// A block for the best move 15 minutes before a given hour (today, or tomorrow if that's passed).
+function hhBlockBefore(hour){
+  var g = hour * 60 - 15; if (g < 6 * 60) g = hm(windDownTime()) - 20;
+  var at = hhTime(today0(), Math.floor(g / 60), g % 60); if (at < T() + 15 * MIN) at = hhTime(nextDay(today0()), Math.floor(g / 60), g % 60);
+  var mv = hhMoveFor(Math.floor(g / 60)); return mv ? hhBlock(at, mv.id) : null;
+}
+function hhBlocksAct(bl, verb){ return bl ? { type:'blocks', blocks:[bl], label:(verb || 'Plan') + ' ' + bl.label + ' ' + hhWhenText(bl.at) } : null; }
+// Things you said you want more of (or told it to prioritise) that haven't happened in a week.
+function hhDrift(){
+  var mm = moreMap(), said = moreOf().map(function(x){ return mm[x]; }).filter(Boolean), pr = hhProfile(), out = [];
+  Object.keys(pr.boost).forEach(function(id){ if (said.indexOf(id) < 0) said.push(id); });
+  var want = said.length ? said : C.moves.filter(function(m){ return (m.base || 0) >= 4; }).map(function(m){ return m.id; });
+  var known = daysBetween(S.firstSeen || T(), T());
+  want.forEach(function(id){
+    var mv = moveDef(id); if (!mv || pr.mute[id]) return;
+    var last = (S.moves[id] || {}).lastDone || 0, since = last ? daysBetween(last, T()) : null;
+    if ((since == null && known >= 7) || since >= 7) out.push({ id:id, title:hhTitle(mv), days:since == null ? known : since, said:said.length > 0 });
+  });
+  return out.sort(function(a, b){ return b.days - a.days; });
+}
+// One honest fix: the single change worth the most minutes.
+function hhOneFix(a, b){
+  var w = weekStats(a, b), ss = sessionsIn(a, b), rw = riskWindows(), c = [];
+  function sum(l, f){ return l.reduce(function(x, s){ return x + (f ? f(s) : sessMin(s)); }, 0); }
+  var lateMin = sum(ss.filter(function(s){ return s.lateNight; }));
+  if (lateMin >= 15) c.push({ v:lateMin, t:'Most of the damage is after midnight: ' + Math.round(lateMin) + ' min. Phone on the charger at ' + fmtTime(new Date(hhTime(today0(), Math.floor(hm(windDownTime()) / 60), hm(windDownTime()) % 60))) + ', across the room.' });
+  if (rw[0]){ var inW = sum(ss.filter(function(s){ return ((new Date(s.start).getHours() - rw[0].start + 24) % 24) < 2; }));
+    if (inW >= 15) c.push({ v:inW * .9, t:'Guard ' + fmtHour(rw[0].start) + '–' + fmtHour(rw[0].end) + ': ' + Math.round(inW) + ' min happened there. Plan a move 15 minutes before it starts.' }); }
+  var tr = ss.filter(isTracked), over = tr.filter(function(s){ return sessMin(s) > s.passMin + 1; }), om = sum(over, function(s){ return sessMin(s) - s.passMin; });
+  if (tr.length >= 3 && over.length / tr.length >= .4) c.push({ v:om, t:'Your passes run long: ' + over.length + ' of ' + tr.length + ' went past the timer, ' + Math.round(om) + ' extra min. Take 5-minute passes and stop when it rings.' });
+  var lk = leakMin(a, b); if (lk >= 15) c.push({ v:lk, t:Math.round(lk) + ' min came from opening apps without a pass. Check that the Gate automation is on for every covered app.' });
+  if (w.reasons && w.reasons.n >= 3){
+    var rk = Object.keys(REASON_LABEL).filter(function(k){ return REASON_LABEL[k] === w.reasons.k; })[0], bm = rk ? hhForReason(rk) : null;
+    var said = { tired:'Being tired', bored:'Boredom', avoiding:'Avoiding something', 'winding down':'Winding down', habit:'Habit', fomo:'FOMO' }[rk] || cap(w.reasons.k.toLowerCase());
+    c.push({ v:Math.max(1, w.min) * .3, t:said + ' started most of your scrolls. ' + (bm ? 'Next time, go straight to **' + bm.title + '**.' : 'Decide now what you\'ll do instead next time.') });
+  }
+  c.sort(function(x, y){ return y.v - x.v; });
+  return c[0] ? c[0].t : (w.min ? 'Same plan, plus one more better move a day.' : 'Not enough data yet. Keep the Hub in the loop for a few days.');
+}
+
+/* planning */
+function hhBlock(at, moveId, min, label){
+  var mv = moveId ? moveDef(moveId) : null, a = (mv && mv.action) || {};
+  return { id:'b' + Math.round(at / MIN).toString(36) + (moveId || 'x'), at:at, move:mv ? moveId : null, min:clamp(Math.round(min || a.minutes || 20), 1, 180),
+    label:label || (mv ? hhTitle(mv) : 'Focus block'), state:'planned' };
+}
+function hhBlockText(b){ return cap(hhWhenText(b.at)) + ': ' + b.label + ' (' + b.min + ' min)'; }
+function hhBlockById(id){ var p = hh().plan; for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return null; }
+// Plans one day from your data alone, then drops anything already on your plan, so asking twice adds nothing.
+function hhPlanDay(day){
+  var out = [], used = [], h = hh(), rk = hhRiskFor(new Date(day).getDay()), nf = nextFinal(), wd = hm(windDownTime()), pr = hhProfile();
+  var have = h.plan.filter(function(b){ return dayStart(b.at) === dayStart(day); }), haveMv = have.map(function(b){ return b.move; });
+  // After your last exam, exam moves only come back if you said you want them.
+  var exams = (C.finals || []).map(function(f){ return parseDate(f.date); }), done = exams.length && day > Math.max.apply(null, exams);
+  var mm = moreMap(), said = moreOf().map(function(x){ return mm[x]; }).concat(Object.keys(pr.boost));
+  if (done) C.moves.forEach(function(m){ if (m.finals && said.indexOf(m.id) < 0) used.push(m.id); });
+  function add(mins, mv, again){
+    if (mins == null || !mv || (!again && used.indexOf(mv.id) >= 0)) return;
+    var at = hhTime(day, Math.floor(mins / 60), mins % 60);
+    if (at < T() + 10 * MIN || out.some(function(b){ return Math.abs(b.at - at) < 50 * MIN; })) return;
+    out.push(hhBlock(at, mv.id)); used.push(mv.id);
+  }
+  var st = moveDef('study');
+  if (nf && st && !pr.mute.study){ var left = nf.days - daysBetween(T(), day); if (left >= 1 && left <= 14){ add(16 * 60, st); if (left <= 4) add(19 * 60, st, true); } }
+  if (rk){ var g = hhGuardMins(rk); add(g, hhMoveFor(Math.floor(g / 60), used)); }
+  var dr = hhDrift().filter(function(d){ return used.indexOf(d.id) < 0; })[0];
+  if (dr && out.length < 2){ var dm = moveDef(dr.id), dmin = dm.night === 'yes' ? Math.max(wd - 60, 20 * 60) : 18 * 60; if (['timer', 'open', 'log'].indexOf((dm.action || {}).type) >= 0) add(dmin, dm); }
+  return out.filter(function(b){
+    return !h.plan.some(function(x){ return Math.abs(x.at - b.at) < 50 * MIN; }) && (b.move === 'study' || haveMv.indexOf(b.move) < 0);
+  }).sort(function(a, b){ return a.at - b.at; });
+}
+function hhAutoDone(){
+  hh().plan.forEach(function(b){
+    if (b.state !== 'planned') return;
+    if (S.events.some(function(e){ return e.type === 'move_chosen' && (!b.move || e.data.move === b.move) && Math.abs(e.t - b.at) < 90 * MIN; }) ||
+        (!b.move || b.move === 'study') && S.log.some(function(r){ return r.ev === 'timer' && Math.abs(r.t - b.at) < 90 * MIN; })) b.state = 'done';
+  });
+}
+
+/* the weekly scorecard */
+function hhScore(b, cur){
+  var a = cur ? weekStart(T()) : b - 7 * DAY; if (cur) b = T() + 1;
+  var pa = cur ? weekStart(a - 12 * HOUR) : a - 7 * DAY, w = weekStats(a, b), p = weekStats(pa, cur ? pa + (b - a) : a), bud = budgetMin(), h = hh();
+  var blocks = h.plan.filter(function(x){ return x.at >= a && x.at < Math.min(b, T()); }), bdone = blocks.filter(function(x){ return x.state === 'done'; });
+  var plans = S.captures.filter(function(c){ return c.kind === 'plan' && c.t >= a - DAY && c.t < b - DAY; }), pdone = plans.filter(function(c){ return c.done > 0; });
+  var moves = {}, tmin = 0;
+  w.ev.forEach(function(e){ if (e.type === 'move_chosen'){ var k = moveName(e.data.move); moves[k] = (moves[k] || 0) + 1; } });
+  S.log.forEach(function(r){ if (r.ev === 'timer' && r.t >= a && r.t < b) tmin += parseFloat(r.val) || 0; });
+  var first = dayStart(S.firstSeen || T()), days = daysList(a, 7).filter(function(d){ return d >= first && d <= today0() && d < b; });
+  var over = days.filter(function(d){ return minDay(d) >= bud; }), best = days.slice().sort(function(x, y){ return minDay(x) - minDay(y); })[0];
+  var mk = Object.keys(moves).sort(function(x, y){ return moves[y] - moves[x]; }), mtot = mk.reduce(function(x, k){ return x + moves[k]; }, 0);
+  var wins = [], sk = streakInfo(), nf = nextFinal(), rw = riskWindows();
+  if (p.min && w.min < p.min) wins.push('Down ' + pct(p.min - w.min, p.min) + '% from the week before');
+  if (best != null && days.length >= 2) wins.push('Best day: ' + fmtDay(best, { weekday:'short' }) + ', ' + minDay(best) + ' min');
+  if (w.rs.visits >= 3 && w.rs.rate >= 40) wins.push('The Hub won ' + w.rs.won + ' of ' + w.rs.visits + ' opens');
+  if (mtot) wins.push(mtot + ' better moves' + (mk[0] ? ', mostly ' + mk[0].toLowerCase() : ''));
+  if (sk.cur >= 3) wins.push(sk.cur + '-day streak');
+  var planned = blocks.length + plans.length, done = bdone.length + pdone.length;
+  var slipped = blocks.filter(function(x){ return x.state !== 'done'; }).map(function(x){ return x.label + ' (' + fmtDay(x.at, { weekday:'short' }) + ')'; });
+  return {
+    wk:dayKey(a), cur:!!cur, range:fmtDay(a) + ' to ' + fmtDay(cur ? T() : b - 7 * HOUR), min:w.min, prev:p.min, opens:w.opens, won:w.rs.rate, under:days.length - over.length, days:days.length,
+    planned:planned ? done + ' of ' + planned + ' planned things done' + (tmin ? ', ' + Math.round(tmin) + ' min on timers' : '') : (tmin ? Math.round(tmin) + ' min on timers, nothing planned' : 'Nothing planned. Say "plan my week".'),
+    time:hhMin(w.min) + ' scrolling' + (p.min ? ' (' + (w.min <= p.min ? 'down ' : 'up ') + Math.abs(pct(w.min - p.min, p.min)) + '%)' : '') + (mtot ? '. ' + mk.slice(0, 3).map(function(k){ return k + ' ×' + moves[k]; }).join(', ') : ''),
+    slipped:(over.length ? 'Over budget on ' + over.map(function(d){ return fmtDay(d, { weekday:'short' }); }).join(', ') : (days.length ? 'Never over budget' : 'No days yet')) + (slipped.length ? '. Skipped: ' + slipped.slice(0, 3).join(', ') : ''),
+    wins:wins.slice(0, 3).join(' · ') || 'Nothing to brag about yet. That\'s what next week is for.',
+    fix:hhOneFix(a, b),
+    next:(nf && nf.days <= 10 ? nf.course + ' in ' + nf.days + ' days. ' : '') + (rw[0] ? 'Guard ' + fmtHour(rw[0].start) + '–' + fmtHour(rw[0].end) + '. ' : '') + 'Say "plan my week" and I\'ll block it out.'
+  };
+}
+function hhKeepScore(sc){
+  var s = hh().scores, i;
+  for (i = 0; i < s.length; i++) if (s[i].wk === sc.wk){ s[i] = sc; break; }
+  if (i === s.length) s.push(sc);
+  s.sort(function(x, y){ return x.wk < y.wk ? -1 : 1; }); if (s.length > 26) s.splice(0, s.length - 26);
+}
+
+/* the morning brief: five cards at most */
+function hhBriefOn(){ var hr = now().getHours(); return hh().set.brief !== false && hhProfile().brief && hr >= 6 && hr < 14 && !isLate(); }
+function hhBrief(){
+  var cards = [], b = budgetMin(), y0 = dayStart(today0() - 12 * HOUR), y = minDay(y0), lp = lastPlan(), nf = nextFinal(), rw = riskWindows(), first = dayStart(S.firstSeen || T());
+  var top = hhTop(function(m){ return ['timer', 'open', 'log'].indexOf((m.mv.action || {}).type) >= 0 && m.id !== 'sleep'; }) || hhTop();
+  var tact = lp ? { type:'plandone', free:true, label:'Done' } : top && (top.mv.action || {}).type === 'log' ? hhBlocksAct(hhSlotFor(top.mv) ? hhBlock(hhSlotFor(top.mv), top.id) : null) : hhMoveAct(top);
+  var guard = hhGuardTime(), gmv = guard ? hhMoveFor(new Date(guard).getHours()) : null, gblock = gmv ? hhBlock(guard, gmv.id) : null;
+  var gact = gblock ? { type:'blocks', blocks:[gblock], label:'Plan ' + gblock.label + ' ' + hhWhenText(gblock.at) } : null;
+  cards.push({ k:'today', c:'read', p:10, title:lp ? 'First move: ' + lp.text : (top ? 'Start with ' + top.title : 'Today'),
+    body:'Budget: ' + b + ' min.' + (y0 >= first ? ' Yesterday: ' + y + ' min, ' + (y >= b ? (y - b) + ' over.' : (b - y) + ' under.') : ''),
+    act:tact });
+  if (nf && nf.days <= 21){
+    var n = nf.days <= 2 ? 3 : nf.days <= 6 ? 2 : 1;
+    cards.push({ k:'due', c:'study', p:nf.days <= 3 ? 9 : 7, title:nf.course + (nf.days === 0 ? ' is today' : nf.days === 1 ? ' is tomorrow' : ' in ' + nf.days + ' days'),
+      body:nf.days === 0 ? 'Eat, review your summary, no feeds before it.' : n + (n === 1 ? ' study block' : ' study blocks') + ' today keeps it under control.', act:moveDef('study') && nf.days > 0 ? hhMoveAct(moveObj('study')) : null });
+  } else if (weekGoal()) cards.push({ k:'due', c:'study', p:5, title:'This week: ' + weekGoal(), body:'Better moves so far this week: ' + evIn('move_chosen', weekStart(T())).length + '.' });
+  var urgent = [];
+  if (y >= b && y0 >= first){
+    var hrs = new Array(24).fill(0); sessionsIn(y0, today0()).forEach(function(s){ hrs[new Date(s.start).getHours()] += sessMin(s); });
+    var hmax = hrs.indexOf(Math.max.apply(null, hrs));
+    var yb = hhBlockBefore(hmax);
+    urgent.push({ sev:(y - b) / b + .5, title:'Yesterday ran ' + (y - b) + ' min over', body:'Most of it came around ' + fmtHour(hmax) + '. ' + (yb ? 'Put ' + yb.label + ' right before it.' : 'Put a move right before it today.'), act:hhBlocksAct(yb) || gact });
+  }
+  if (rw[0]) urgent.push({ sev:rw[0].share / 100, title:fmtHour(rw[0].start) + '–' + fmtHour(rw[0].end) + ' is your danger zone', body:rw[0].share + '% of your opens start there. A move planned 15 minutes before beats willpower in the moment.', act:gact });
+  var tr = sessionsIn(rangeStart(7)).filter(isTracked), ov = tr.filter(function(s){ return sessMin(s) > s.passMin + 1; });
+  if (tr.length >= 3 && ov.length / tr.length >= .4) urgent.push({ sev:ov.length / tr.length, title:'Your passes run long', body:ov.length + ' of your last ' + tr.length + ' tracked passes ran past the timer. Take 5-minute passes today.' });
+  urgent.sort(function(x, z){ return z.sev - x.sev; });
+  if (urgent[0]) cards.push(Object.assign({ k:'urgent', c:'gym', p:8 }, urgent[0]));
+  var wait = [], un = untaggedSession();
+  if (un && T() - un.start < 3 * DAY) wait.push({ t:'Your last ' + appById(un.app).name + ' pass to tag', act:{ type:'tab', tab:'hub', free:true, label:'Tag it' } });
+  if (questionnaireDue()) wait.push({ t:'Your 3-day check', act:{ type:'qn', free:true, label:'Start the 3-day check' } });
+  if (backupDue()) wait.push({ t:'A backup (last: ' + (S.lastExport ? ago(S.lastExport) : 'never') + ')', act:{ type:'backup', label:'Back up to iCloud Drive' } });
+  var miss = scList().filter(function(x){ return x.core && !lastSeen(x.id); });
+  if (miss.length) wait.push({ t:miss.length + ' core shortcut' + (miss.length > 1 ? 's' : '') + ' not seen yet', act:{ type:'setup', id:miss[0].id, free:true, label:'Open the setup guide' } });
+  var slip = hh().plan.filter(function(p){ return p.state === 'planned' && p.at < T() - 2 * HOUR && p.at > T() - 2 * DAY; });
+  if (slip.length) wait.push({ t:slip.length + ' planned block' + (slip.length > 1 ? 's' : '') + ' slipped', act:{ type:'tab', tab:'honcho', free:true, label:'See your plan' } });
+  if (wait.length) cards.push({ k:'waiting', c:'calm', p:6, title:'Waiting on you', body:wait.map(function(x){ return '• ' + x.t; }).join('\n'), act:wait[0].act });
+  var heads = [], sk = streakInfo(), dow = new Date(T()).getDay(), ws = weekStart(T()), wk = weekStats(ws, T() + 1), pwk = weekStats(weekStart(ws - 12 * HOUR), weekStart(ws - 12 * HOUR) + (T() - ws));
+  if (nf && nf.days > 21 && nf.days <= 30) heads.push(nf.course + ' is ' + nf.days + ' days out. Say "plan my week" when you want study blocks.');
+  if (sk.cur >= 2 && sk.best > sk.cur && sk.best - sk.cur <= 2) heads.push((sk.best - sk.cur === 1 ? 'Today' : 'Tomorrow') + ' ties your best streak (' + sk.best + ' days).');
+  if (pwk.min >= 20 && dow !== 1) heads.push('This week so far: ' + wk.min + ' min vs ' + pwk.min + ' at this point last week.');
+  if (dow >= 4 || dow === 0) heads.push('Sunday brings your weekly scorecard: planned vs done, and one fix.');
+  if (heads.length) cards.push({ k:'heads', c:'ideas', p:4, title:'Heads-up', body:heads[0] });
+  var dueSoon = nf && nf.days <= 3;
+  cards = cards.filter(function(c){ return (c.k === 'due' && dueSoon) || !hhMuted('brief:' + c.k); });
+  cards.forEach(function(c){ c.score = c.p + .7 * hhFbScore('brief:' + c.k); });
+  cards.sort(function(x, z){ return z.score - x.score; });
+  return cards.slice(0, 5);
+}
+function hhBriefState(){ var h = hh(), dk = dayKey(T()); if (!h.bday || h.bday.day !== dk) h.bday = { day:dk, fb:{}, done:{} }; return h.bday; }
+
+/* check-ins: it messages first, but only when something crosses a line */
+function hhChecks(){
+  var out = [], t = T(), dk = dayKey(t), b = budgetMin(), m = minToday(), late = isLate(), sk = streakInfo(), top = hhTop(), h = hh();
+  h.plan.forEach(function(p){ if (p.state === 'planned' && t >= p.at - 10 * MIN && t <= p.at + 45 * MIN)
+    out.push({ key:'block:' + p.id, kind:'plan', prio:10, text:'It\'s ' + fmtTime(now()) + '. You planned **' + p.label + '** (' + p.min + ' min) for ' + fmtTime(new Date(p.at)) + '.', act:{ type:'block', id:p.id, label:'Start ' + p.label + ' now (' + p.min + ' min)' } }); });
+  if (m >= b) out.push({ key:'over:' + dk, kind:'budget', prio:8, text:'Over budget: ' + m + ' of ' + b + ' min today. Every unlock from here takes the long way.' + (top ? ' Swap the next one for **' + top.title + '**?' : ''), act:hhMoveAct(top) });
+  else if (m >= b * .75) out.push({ key:'b75:' + dk, kind:'budget', prio:6, text:m + ' of ' + b + ' min used. ' + (b - m) + ' left today.' + (sk.cur >= 2 ? ' Your ' + sk.cur + '-day streak rides on it.' : '') });
+  var lr = S.sessions.filter(function(s){ return t - s.start < 4 * HOUR && isTracked(s) && sessMin(s) > s.passMin + 5; }).pop();
+  if (lr) out.push({ key:'overrun:' + sKey(lr), kind:'overrun', prio:7, text:'That ' + lr.passMin + '-min pass on ' + appById(lr.app).name + ' ran ' + Math.round(sessMin(lr)) + ' min. Next time take 5, and let the timer end it.' });
+  if (late){
+    var ls = hm(C.lateNight.start), ld = new Date(t); ld.setHours(Math.floor(ls / 60), ls % 60, 0, 0); if (ld.getTime() > t) ld = new Date(ld.getTime() - DAY);
+    var ln = evIn('redirect_shown', ld.getTime()).length;
+    if (ln >= 2) out.push({ key:'late:' + nightKey(), kind:'late', prio:9, text:ln + ' opens since ' + fmtTime(ld) + '. Nothing good is on at ' + fmtTime(now()) + '. Phone on the charger, across the room?', act:moveDef('sleep') ? hhMoveAct(moveObj('sleep')) : null });
+  }
+  var dr = hhDrift()[0], ga = dr ? hhSlotFor(moveDef(dr.id)) : null;
+  if (dr && ga && !late && !inWindDown()){
+    var db = hhBlock(ga, dr.id);
+    out.push({ key:'drift:' + dr.id + ':' + dayKey(weekStart(t)), kind:'drift', prio:5, text:'**' + dr.title + '**: not in ' + dr.days + ' days' + (dr.said ? ', and you said you want more of it.' : '.') + ' A block ' + hhWhenText(ga) + '?', act:{ type:'blocks', blocks:[db], label:'Add: ' + hhBlockText(db) } });
+  }
+  var lc = lastOf('close');
+  if (lc && t - lc > 3 * DAY && S.log.filter(function(r){ return r.ev === 'close'; }).length >= 3)
+    out.push({ key:'track:' + dayKey(lc), kind:'setup', prio:4, text:'Your Close automation went quiet ' + ago(lc) + '. Minutes are estimates until it\'s back.', act:{ type:'setup', id:'a-close', free:true, label:'Check the Close automation' } });
+  if (sk.cur >= 3 && sk.todayOk && b - m <= 10 && now().getHours() >= 17)
+    out.push({ key:'streak:' + dk, kind:'streak', prio:6, text:'Your ' + sk.cur + '-day streak has ' + (b - m) + ' min left today. Worth protecting.' });
+  var rb = recapBoundary();
+  if (t - rb < 2 * DAY && !h.scores.some(function(x){ return x.wk === dayKey(rb - 7 * DAY); }) && S.events.some(function(e){ return e.t >= rb - 7 * DAY && e.t < rb; }))
+    out.push({ key:'score:' + dayKey(rb), kind:'score', prio:5, text:'Your weekly scorecard is ready.', card:'score', score:hhScore(rb), keep:true });
+  return out.sort(function(x, z){ return z.prio - x.prio; });
+}
+function hhTick(){
+  var h = hh(), u = hhUse(), cap2 = hhPingCap(), t = T(), added = 0, quiet = isLate() || inWindDown();
+  hhAutoDone();
+  hhChecks().forEach(function(c){
+    if (added >= 2 || h.sent[c.key] || hhMuted(c.kind)) return;
+    if (quiet && c.kind !== 'late' && c.kind !== 'plan') return;
+    if (c.kind !== 'plan' && u.pings >= cap2) return;
+    h.sent[c.key] = t; u.pings++; added++;
+    if (c.keep) hhKeepScore(c.score);
+    hhPush({ who:'hh', text:c.text, kind:c.kind, act:c.act || null, card:c.card, score:c.score, proactive:true, read:false });
+  });
+  if (added) save();
+  return added;
+}
+
+/* what it knows, squeezed small enough for the on-device model */
+function hhSnapshot(){
+  var d = now(), b = budgetMin(), sk = streakInfo(), a7 = rangeStart(7), w = weekStats(a7, T() + 1), p = weekStats(a7 - 7 * DAY, a7);
+  var rw = riskWindows(), nf = nextFinal(), top = hhMoves().slice(0, 3).map(function(x){ return x.title; }), lp = lastPlan();
+  return [
+    'Now: ' + d.toLocaleDateString('en-US', { weekday:'long' }) + ' ' + fmtTime(d) + (isLate() ? ' (late night)' : '') + '.',
+    'Today: ' + minToday() + ' of a ' + b + '-minute budget used on ' + C.apps.map(function(a){ return a.name; }).join(' and ') + ', ' + opensToday() + ' opens, ' + passesToday() + ' passes.',
+    'Last 7 days: ' + w.min + ' minutes' + (p.min ? ' (week before: ' + p.min + ')' : '') + ', ' + w.opens + ' opens, ' + w.lateOpens + ' late at night. The Hub talked them out of ' + w.rs.rate + '% of opens.',
+    'Days in a row under budget: ' + sk.cur + ' (best ' + sk.best + ').',
+    rw.length ? 'Riskiest hours: ' + rw.map(function(x){ return fmtHour(x.start) + '-' + fmtHour(x.end) + ' (' + x.share + '% of opens)'; }).join(', ') + '.' : '',
+    w.reasons ? 'Main reason they scroll: ' + w.reasons.k.toLowerCase() + '.' : '',
+    w.tags ? 'Mostly watching: ' + w.tags.k + '.' : '',
+    top.length ? 'Best moves right now: ' + top.join(', ') + '.' : '',
+    nf ? 'Next exam: ' + nf.course + ' in ' + nf.days + ' days.' : '',
+    weekGoal() ? 'Goal this week: ' + weekGoal() + '.' : '',
+    lp ? 'Planned first move today: ' + lp.text + '.' : '',
+    S.book.title && S.book.title !== 'your book' ? 'Reading: ' + S.book.title + ', page ' + S.book.page + '.' : '',
+    hh().profile ? 'What they told you about themselves: ' + hh().profile.replace(/\s+/g, ' ').slice(0, 400) : ''
+  ].filter(Boolean).join('\n');
+}
+function hhAIPrompt(q){
+  var recent = hh().thread.filter(function(m){ return !m.proactive && m.text; }).slice(-5, -1).map(function(m){ return (m.who === 'me' ? 'User: ' : 'You: ') + String(m.text).replace(/\s+/g, ' ').slice(0, 160); }).join('\n');
+  return ('You are Head Honcho, the assistant inside the user\'s Anti-Doom Hub, an app that helps them spend less time scrolling. ' +
+    'Be honest and specific, use their numbers, and answer in under 60 words: no lists, no cheerleading, at most one suggestion. Never offer passes or ways around the gate. ' +
+    'If one action would clearly help, end with a line ACTION: followed by one of: timer <minutes> <label> | move <id> | plan <first move for tomorrow morning>. Move ids: ' +
+    C.moves.map(function(m){ return m.id; }).join(', ') + '.\n\nFacts about them:\n' + hhSnapshot() + (recent ? '\n\nRecent chat:\n' + recent : '') + '\n\nThey ask: ' + String(q).slice(0, 400)).slice(0, 2600);
+}
+function hhAskAI(q){
+  var h = hh(); hhUse().ai++; h.pendingAI = { q:String(q).slice(0, 400), t:T() }; save();
+  go(shortcut('Hub Honcho', hhAIPrompt(q)));
+}
+function hhParseAIAct(s){
+  s = hhNorm(s); var m;
+  if ((m = s.match(/^timer (\d{1,3}) (.+)$/))){ var lb = cap(m[2].replace(/[^a-z0-9 ]/g, '').trim()).slice(0, 40) || 'Focus'; return { type:'timer', min:clamp(+m[1], 1, 120), label:'Start a ' + clamp(+m[1], 1, 120) + '-minute timer: ' + lb, name:lb }; }
+  if ((m = s.match(/^move ([a-z0-9_-]+)/)) && moveDef(m[1])) return hhMoveAct(moveObj(m[1]));
+  if ((m = s.match(/^plan (.+)$/))){ var pt = cap(m[1]).slice(0, 120); return { type:'plan', text:pt, label:'Save as tomorrow\'s first move: ' + pt }; }
+  return null;
+}
+// Only accepted while the Hub is waiting for an answer it asked for, so a stray link can't post as the AI.
+function hhAIReply(raw){
+  var text = String(raw || '').replace(/\r/g, '').trim(), act = null, m = text.match(/(?:^|\n)\s*ACTION:\s*(.+)\s*$/i), h = hh();
+  if (m){ text = text.slice(0, m.index).trim(); act = hhParseAIAct(m[1]); }
+  text = text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').slice(0, 700);
+  if (!h.pendingAI || T() - h.pendingAI.t > 15 * MIN) return null;
+  var q = h.pendingAI.q; h.pendingAI = null; h.lastAI = T();
+  // The model's suggestion is only a suggestion: it shows as an ask-first card like any other.
+  var msg = hhPush({ who:'hh', ai:true, kind:'ai', text:text || 'The on-device model sent back an empty answer. Try asking again.', act:act, re:q });
+  save(); return msg;
+}
+
+/* the conversation */
+function hhNever(t){
+  var apps = C.apps.map(function(a){ return hhRe(a.name.toLowerCase()) + '|' + hhRe(a.id); }).concat(['the app', 'reels', 'shorts', 'tiktok']).join('|');
+  if (/\b(give|grant|gimme|get|need|want|wanna|have|hand)\b(?: me)?(?: a| an| one| another| more| some| extra| free| quick| little)?\s+(?:\d+[- ]?(?:min(?:ute)?s?)?\s+)?(?:pass|passes|unlock)\b/.test(t)) return HH_NEVER.pass;
+  if (new RegExp('^(?:(?:can|could|may) i|please|pls|let me|just|i need to|i want to|i wanna|allow me to)\\s+(?:just\\s+|quickly\\s+)?(?:open|use|go on|get on|check|scroll|watch|unlock|have)\\b.{0,20}\\b(?:' + apps + ')\\b').test(t)) return HH_NEVER.pass;
+  if (new RegExp('^(?:open|unlock|launch)\\b.{0,15}\\b(?:' + apps + ')\\b').test(t)) return HH_NEVER.pass;
+  if (/\b(skip|bypass|disable|turn off|remove|get rid of|switch off|cheat|hack|get around|avoid)\b.{0,25}\b(gate|hold|steps?|check-?in|questions?|friction|unlock|budget|limit)\b/.test(t)) return HH_NEVER.gate;
+  if (/\b(delete|erase|wipe|reset|clear|remove)\b.{0,25}\b(data|history|everything|logs?|sessions?|stats|passes|all my)\b/.test(t)) return HH_NEVER.del;
+  if (/\b(send|share|post|email|upload|text)\b.{0,25}\b(data|stats|history|backup|logs?)\b.{0,30}\b(to|with)\b/.test(t)) return HH_NEVER.send;
+  return null;
+}
+function hhGreet(){
+  var b = budgetMin(), m = minToday(), nb = hh().plan.filter(function(p){ return p.state === 'planned' && p.at > T(); }).sort(function(x, y){ return x.at - y.at; })[0];
+  return { text:greeting(now()).replace(/[?.!]$/, '') + '. ' + m + ' of ' + b + ' min used today' + (nb ? '. Next up: ' + nb.label + ' ' + hhWhenText(nb.at) : '') + '. What do you need?', kind:'greet', chips:HH_CHIPS.slice(0, 4) };
+}
+function hhHelp(){
+  return { text:'I read everything in your Hub and use it to keep you off the feed. Try:\n• "How much did I scroll this week?"\n• "Should I scroll?"\n• "Plan my week", or "plan reading at 9:30pm"\n• "Set my budget to 30"\n• "I\'m bored"\n• "Remember: no gym suggestions"\n\n' +
+    HH_TIERS.map(function(x){ return '**' + x[0] + ':** ' + x[1]; }).join('\n'), kind:'help', chips:HH_CHIPS };
+}
+function hhOverview(){
+  var b = budgetMin(), m = minToday(), sk = streakInfo(), a7 = rangeStart(7), w = weekStats(a7, T() + 1), p = weekStats(a7 - 7 * DAY, a7), ub = underBudgetDays(a7, 7);
+  return { kind:'overview', text:'Today: ' + m + ' of ' + b + ' min' + (m >= b ? ', over.' : ', ' + (b - m) + ' left.') + ' Last 7 days: ' + hhMin(w.min) + hhCmp(w.min, p.min, 'the week before') +
+    ', under budget on ' + ub.under + ' of ' + ub.counted + ' days.' + (sk.cur >= 2 ? ' Streak: ' + sk.cur + ' days.' : '') + '\n\n**One fix:** ' + hhOneFix(a7, T() + 1) };
+}
+function hhShould(){
+  var b = budgetMin(), m = minToday(), left = b - m, rk = riskNow(), sk = streakInfo(), nf = nextFinal(), top = hhTop(), no = [];
+  if (isLate()) no.push('it\'s ' + fmtTime(now()) + ' (late scrolls run longest)');
+  if (left <= 0) no.push('you\'re already ' + (-left) + ' min over budget');
+  if (rk) no.push('this is your riskiest window (' + fmtHour(rk.start) + '–' + fmtHour(rk.end) + ')');
+  if (nf && nf.days <= 3) no.push(nf.course + ' is ' + (nf.days === 0 ? 'today' : nf.days === 1 ? 'tomorrow' : 'in ' + nf.days + ' days'));
+  if (sk.cur >= 3 && left > 0 && left <= 10) no.push('your ' + sk.cur + '-day streak has ' + left + ' min left');
+  var v = no.length >= 2 ? hhTone('Honestly, no. ', 'No. ', 'I\'d skip it. ') + cap(no[0]) + ', and ' + no[1] + '.'
+    : no.length ? 'I wouldn\'t. ' + cap(no[0]) + '.' + (left > 0 ? ' If you go anyway, take 5 and stop when the timer rings.' : '')
+    : 'You have room: ' + left + ' of ' + b + ' min left today. If you go, decide the minutes first and take the shortest pass that covers it.';
+  return { kind:'should', text:v + (top ? ' Better: **' + top.title + '**' + (top.why ? '. ' + top.why : '.') : ''), act:hhMoveAct(top) };
+}
+function hhFeeling(t){
+  if (/\b(bored|boring|nothing to do)\b/.test(t)) return 'bored';
+  if (/\b(tired|exhausted|sleepy|drained|wiped|no energy)\b/.test(t)) return 'tired';
+  if (/\b(avoid\w*|procrastinat\w*|putting (it )?off|don'?t want to (study|work|do)|can'?t focus|can'?t start|unmotivated|no motivation)\b/.test(t)) return 'avoiding';
+  if (/\b(can'?t sleep|insomnia|wide awake)\b/.test(t)) return 'sleep';
+  if (/\b(lonely|alone|miss (my )?friends)\b/.test(t)) return 'lonely';
+  if (/\b(fomo|missing out)\b/.test(t)) return 'fomo';
+  if (/\b(habit|autopilot|mindless\w*|without thinking)\b/.test(t)) return 'habit';
+  if (/\b(winding down|wind down|chill|relax)\b/.test(t)) return 'winding down';
+  if (/\b(stressed|anxious|anxiety|overwhelmed|panic\w*)\b/.test(t)) return 'stress';
+  return null;
+}
+function hhFeelMsg(r){
+  var direct = { stress:'breathe', sleep:'read', lonely:'friend' }, pr = hhProfile(), mv = null;
+  if (direct[r] && moveDef(direct[r]) && !pr.mute[direct[r]]) mv = moveObj(direct[r]);
+  if (!mv) mv = byReason(r).filter(function(x){ return !pr.mute[x.id]; })[0] || hhForReason(r) || hhTop();
+  var w = weekStats(today0() - 28 * DAY, T() + 1), share = '', lbl = REASON_LABEL[r];
+  if (lbl && w.reasons && w.reasons.all[lbl]){ var tot = 0; for (var k in w.reasons.all) tot += w.reasons.all[k]; share = ' It\'s behind ' + pct(w.reasons.all[lbl], tot) + '% of your scrolls this month.'; }
+  var lines = { bored:'Bored is the feed\'s favorite customer.', tired:'Tired scrolling is the longest kind.', avoiding:'Avoiding something? The feed won\'t make it smaller.', sleep:'A screen makes it worse.',
+    lonely:'The feed is the loneliest way to feel less alone.', fomo:'You\'re not missing much. It\'ll still be there tomorrow.', habit:'Autopilot. Good catch.', 'winding down':'Winding down works better without a feed.', stress:'Slow it down first.' };
+  var why = mv && mv.mv && mv.mv.reasons && mv.mv.reasons[r] ? ' ' + mv.mv.reasons[r] : '';
+  return { kind:'feel', text:(lines[r] || '') + share + (mv ? ' Better: **' + mv.title + '**.' + why : ''), act:hhMoveAct(mv) };
+}
+function hhStartMsg(t, id){
+  var mv = moveObj(id), min = hhDur(t); if (!mv) return null;
+  if (min && mv.mv.action.type === 'timer' && min !== mv.mv.action.minutes)
+    return { kind:'start', text:'Phone face down. ' + min + ' minutes.', act:{ type:'timer', min:min, move:id, name:mv.title, label:'Start a ' + min + '-minute timer: ' + mv.title } };
+  return { kind:'start', text:hhTone('Good call.', 'Go.', 'Good call. Future you says thanks.') + (mv.why ? ' ' + mv.why : ''), act:hhMoveAct(mv) };
+}
+function hhLabel(t){
+  var s = t.replace(/\b(please|plan|schedule|remind me( to)?|block( out)?|put|add|book|a|an|the|at|@|around|by|on|for|tonight|tomorrow|today|this|evening|morning|afternoon|min(ute)?s?|hours?|i want to|i need to|to)\b/g, ' ')
+    .replace(/\b\d{1,2}(:\d\d)?\s*(am|pm)?\b/g, ' ').replace(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/g, ' ').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s ? cap(s).slice(0, 40) : 'Focus block';
+}
+function hhBlockMsg(t, at){
+  var id = hhMoveIn(t), b = hhBlock(at, id, hhDur(t), id ? null : hhLabel(t)), rk = riskWindows()[0], hr = new Date(at).getHours();
+  var note = rk && ((hr - rk.start + 24) % 24 < 2 || (rk.start * 60 - minsOfDay(new Date(at)) + 1440) % 1440 <= 45) ? ' Good spot: right at your risky hour.' : '';
+  return { kind:'plan', text:'**' + b.label + '** (' + b.min + ' min) ' + hhWhenText(at) + '.' + note + ' I can\'t ping your phone myself, so it\'ll be waiting at the top of the Hub' + (lastSeen('a-nudge') ? ', and your nudge automation covers the ping.' : '.'),
+    act:{ type:'blocks', blocks:[b], label:'Add to your plan: ' + hhBlockText(b) } };
+}
+function hhDayMsg(day, label){
+  if (label === 'tonight' && isLate()) return { kind:'plan', text:'It\'s ' + fmtTime(now()) + '. The only plan left tonight is sleep. Phone on the charger, across the room.', act:moveDef('sleep') ? hhMoveAct(moveObj('sleep')) : null };
+  var blocks = hhPlanDay(day);
+  if (!blocks.length && label === 'tonight'){ var mv = hhMoveFor(now().getHours() + 1); if (mv) blocks = [hhBlock(Math.ceil((T() + 20 * MIN) / (5 * MIN)) * 5 * MIN, mv.id)]; }
+  if (!blocks.length) return { kind:'plan', text:'Nothing worth planning ' + label + ': no risky hours left and no exams close.' };
+  return { kind:'plan', text:'For ' + label + ', ' + (blocks.length === 1 ? 'one block' : blocks.length + ' blocks') + ' where you usually slip' + (label === 'tonight' ? ', then wind down at ' + fmtTime(new Date(hhTime(today0(), Math.floor(hm(windDownTime()) / 60), hm(windDownTime()) % 60))) : '') + ':',
+    blocks:blocks, act:{ type:'blocks', blocks:blocks, label:'Add ' + (blocks.length === 1 ? 'this block' : 'these ' + blocks.length + ' blocks') + ' to your plan' } };
+}
+// A big ask, done as a small job: read the data, check exams, match moves to times, skip what you muted.
+function hhWeekMsg(){
+  var start = now().getHours() >= 20 ? nextDay(today0()) : today0(), blocks = [], d = start, i;
+  for (i = 0; i < 7; i++){ blocks = blocks.concat(hhPlanDay(d)); d = nextDay(d); }
+  var nf = nextFinal(), rw = riskWindows(), a7 = rangeStart(7), w = weekStats(a7, T() + 1), tot = blocks.reduce(function(x, b){ return x + b.min; }, 0), pr = hhProfile();
+  var steps = ['Read 8 weeks of opens' + (rw.length ? ': riskiest ' + fmtHour(rw[0].start) + '–' + fmtHour(rw[0].end) : ': no risky hour stands out yet'),
+    'Checked exams' + (nf ? ': ' + nf.course + ' in ' + nf.days + ' days' : ': none in the next two weeks'),
+    'Put night-friendly moves late and active ones earlier',
+    Object.keys(pr.mute).length ? 'Left out ' + Object.keys(pr.mute).map(function(x){ return moveDef(x).title; }).join(', ') + ', like you asked' : 'Used your thumbs up and down to rank moves'];
+  if (!blocks.length){
+    var ahead = hh().plan.filter(function(b){ return b.state === 'planned' && b.at > T() && b.at < T() + 7 * DAY; });
+    if (ahead.length) return { kind:'week', text:'Your week\'s already planned: ' + ahead.length + (ahead.length === 1 ? ' block' : ' blocks') + ' ahead. Next: ' + hhBlockText(ahead[0]) + '.' };
+    return { kind:'week', steps:steps, text:'Nothing to plan yet. I need a few more days of opens to find your risky hours, or an exam in your settings.' };
+  }
+  return { kind:'week', steps:steps, blocks:blocks, text:'Your week: ' + blocks.length + ' blocks, ' + hhMin(tot) + ' in all' + (w.min ? (tot <= w.min ? ', less than the ' + hhMin(w.min) + ' you scrolled in the last 7 days' : '') : '') + '. Each one sits just before a time you usually reach for your phone.',
+    act:{ type:'blocks', blocks:blocks, label:'Add these ' + blocks.length + ' blocks to your plan' } };
+}
+function hhBudgetMsg(n){
+  var b = budgetMin();
+  if (!(n >= 5 && n <= 240)) return { kind:'budget', text:'Pick a budget between 5 and 240 minutes a day.' };
+  if (n === b) return { kind:'budget', text:'It\'s already ' + b + ' min a day.' };
+  var first = dayStart(S.firstSeen || T()), days = daysList(rangeStart(7), 7).filter(function(d){ return d < today0() && d >= first; });
+  var avg = days.length ? Math.round(days.reduce(function(x, d){ return x + minDay(d); }, 0) / days.length) : null, over = days.filter(function(d){ return minDay(d) >= n; }).length;
+  var note = n > b ? hhTone('Raising it is fine if ' + b + ' was never realistic. Just be honest about why.', 'Moving the bar so you clear it isn\'t progress. Sure?', 'If ' + b + ' felt impossible, a realistic budget beats a broken one.') : 'Lower is braver.';
+  return { kind:'budget', text:note + (avg != null ? ' Your last ' + days.length + (days.length === 1 ? ' day' : ' days') + ' averaged ' + avg + ' min; at ' + n + ' you\'d have gone over on ' + over + '.' : ''),
+    act:{ type:'budget', min:n, label:'Change your daily budget from ' + b + ' to ' + n + ' min' } };
+}
+function hhWindMsg(r){
+  var h = +r[1], mi = +(r[2] || 0), ap = r[3];
+  if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; if (!ap && h === 12) h = 0; if (!ap && h >= 6 && h < 12) h += 12;
+  if (h > 23 || mi > 59) return { kind:'winddown', text:'That time doesn\'t look right. Try "wind down at 10:30pm".' };
+  var cur = windDownTime(), nt = pad(h) + ':' + pad(mi);
+  function f(s){ return fmtTime(new Date(2000, 0, 1, +s.split(':')[0], +s.split(':')[1])); }
+  if (nt === cur) return { kind:'winddown', text:'Your wind-down is already ' + f(cur) + '.' };
+  return { kind:'winddown', text:'Wind-down at ' + f(nt) + ' means the night card and your plan-tomorrow prompt show from then. Change the time in your Wind-down automation too.',
+    act:{ type:'winddown', time:nt, label:'Move your wind-down from ' + f(cur) + ' to ' + f(nt) } };
+}
+function hhRemember(text){
+  text = String(text).trim().replace(/\s+/g, ' ').slice(0, 200);
+  var h = hh(), keep = h.profile, before = hhProfile(); h.profile = (keep ? keep + '\n' : '') + text; var after = hhProfile(); h.profile = keep;
+  var took = [];
+  Object.keys(after.mute).forEach(function(id){ if (!before.mute[id]) took.push('I\'ll stop suggesting ' + moveDef(id).title + '.'); });
+  Object.keys(after.boost).forEach(function(id){ if (!before.boost[id]) took.push(moveDef(id).title + ' goes higher in my suggestions.'); });
+  if (after.tone !== before.tone && after.tone) took.push(after.tone === 'blunt' ? 'I\'ll be blunter.' : 'I\'ll go easier on you.');
+  if (after.pings && !before.pings) took.push('Fewer check-ins: ' + after.pings + ' a day at most.');
+  if (!after.brief && before.brief) took.push('No morning brief.');
+  return { kind:'profile', profile:text, text:'Noted, and I\'ll read it every time: "' + text + '".' + (took.length ? ' ' + took.join(' ') : '') + ' Edit it anytime in Tune.' };
+}
+function hhStatsMsg(t){
+  if (!/\b(how (much|many|long|often)|minutes?|hours?|time|scroll(ed|ing)?|spent|spend|opens?|opened|passes|pass|streak|budget|left|remaining|average|avg|worst|best|most|least|total|won|win|which app|what app|did i|screen ?time|stats?|statistics|numbers|usage|data)\b/.test(t)) return null;
+  var r = hhRange(t, /\b(average|avg|worst|best|trend|compare|most|least|usually|typically|normally|in general)\b/.test(t) ? 'week' : 'today'), w = weekStats(r.a, r.b), b = budgetMin(), pv = hhPrev(r), p = weekStats(pv.a, pv.b);
+  var days = Math.max(1, Math.round((Math.min(r.b, T()) - r.a) / DAY)), L = cap(r.label), est = trackingOn() ? '' : ' Estimated from passes until the Close automation runs.', appId = null;
+  C.apps.forEach(function(a){ if (new RegExp('\\b(' + hhRe(a.id) + '|' + hhRe(a.name.toLowerCase()) + ')\\b').test(t)) appId = a.id; });
+  if (/\bstreak\b/.test(t)){ var sk = streakInfo(); return { kind:'stats', text:sk.cur ? 'You\'re on a ' + sk.cur + '-day streak under budget (best: ' + sk.best + '). ' + (sk.todayOk ? (b - minToday()) + ' min left today keeps it going.' : 'Today is already over budget.') : 'No streak right now' + (sk.best ? ' (best: ' + sk.best + ' days)' : '') + '. Stay under ' + b + ' min today to start one.' }; }
+  if (/\b(left|remaining)\b|\bbudget\b/.test(t) && r.label === 'today'){ var m0 = minToday(); return { kind:'stats', text:m0 >= b ? 'You\'re ' + (m0 - b) + ' min over today (' + m0 + ' of ' + b + '). Every unlock from here takes the long way.' : m0 + ' of ' + b + ' min used. ' + (b - m0) + ' min left today.' }; }
+  if (/\b(worst|best|highest|lowest|most|least)\b.*\bday\b/.test(t)){
+    var R = r.label === 'today' ? hhRange('week', 'week') : r, first = dayStart(S.firstSeen || T());
+    var ds = daysList(R.a, Math.max(1, Math.round((R.b - R.a) / DAY) + 1)).filter(function(d){ return d >= first && d <= today0(); });
+    if (ds.length < 2) return { kind:'stats', text:'Not enough days yet to compare.' };
+    ds.sort(function(x, y){ return minDay(y) - minDay(x); }); var worst = /\b(worst|highest|most)\b/.test(t), d0 = worst ? ds[0] : ds[ds.length - 1];
+    return { kind:'stats', text:(worst ? 'Worst' : 'Best') + ' day ' + (/^the /.test(R.label) ? 'in ' : '') + R.label + ': ' + fmtDay(d0, { weekday:'long', month:'short', day:'numeric' }) + ', ' + minDay(d0) + ' min (budget ' + b + ').' + (worst ? ' The fix for days like that: ' + hhOneFix(d0, nextDay(d0)) : '') };
+  }
+  if (appId || /\b(which|what) app\b|\b(per|by|each) app\b/.test(t)){
+    var per = {}; sessionsIn(r.a, r.b).forEach(function(s){ per[s.app] = (per[s.app] || 0) + sessMin(s); }); attribution().leaks.forEach(function(l){ if (l.t >= r.a && l.t < r.b) per[l.app] = (per[l.app] || 0) + l.min; });
+    var ks = Object.keys(per).sort(function(x, y){ return per[y] - per[x]; });
+    if (appId) return { kind:'stats', text:L + ': ' + Math.round(per[appId] || 0) + ' min on ' + appById(appId).name + ', ' + evIn('redirect_shown', r.a, r.b).filter(function(e){ return e.app === appId; }).length + ' opens.' + est };
+    return { kind:'stats', text:ks.length ? L + ': ' + ks.map(function(k){ return appById(k).name + ' ' + Math.round(per[k]) + ' min'; }).join(', ') + '.' + est : 'No app time ' + r.label + '.' };
+  }
+  if (/\bopen(s|ed)?\b|\bhow many times\b|\bhow often\b/.test(t)) return { kind:'stats', text:L + ': ' + w.opens + ' opens' + hhCmp(w.opens, p.opens, pv.label) + '. The Hub talked you out of ' + w.rs.won + ' (' + w.rs.rate + '%).' };
+  if (/\bpass(es)?\b/.test(t)) return { kind:'stats', text:L + ': ' + w.unlocks + (w.unlocks === 1 ? ' pass' : ' passes') + ', ' + w.min + ' min on covered apps.' + (w.unlocks ? ' Average pass: ' + Math.round(w.min / Math.max(1, w.sessions)) + ' min.' : '') };
+  if (/\b(won|win rate|talked)\b/.test(t)) return { kind:'stats', text:L + ': the Hub won ' + w.rs.won + ' of ' + w.rs.visits + ' opens (' + w.rs.rate + '%)' + hhCmp(w.rs.rate, p.rs.rate, pv.label) + '.' };
+  var mvId = hhMoveIn(t);
+  if (mvId || /\b(moves?|timers?)\b/.test(t)){
+    var ev = evIn('move_chosen', r.a, r.b).filter(function(e){ return !mvId || e.data.move === mvId; }), tm = 0;
+    S.log.forEach(function(x){ if (x.ev === 'timer' && x.t >= r.a && x.t < r.b) tm += parseFloat(x.val) || 0; });
+    return { kind:'stats', text:L + ': ' + (mvId ? moveName(mvId) + ' ' + ev.length + (ev.length === 1 ? ' time' : ' times') : ev.length + ' better moves') + (tm && (!mvId || mvId === 'study') ? ', ' + Math.round(tm) + ' min on timers' : '') + '.' + (!ev.length && mvId ? ' Want a block for it? Say "plan ' + moveName(mvId).toLowerCase() + ' at 7pm".' : '') };
+  }
+  if (/\b(average|avg|per day|a day)\b/.test(t)) return { kind:'stats', text:L + ': ' + Math.round(w.min / days) + ' min a day on average, against a ' + b + '-minute budget.' + est };
+  return { kind:'stats', text:L + ': ' + hhMin(w.min) + ' on ' + C.apps.map(function(a){ return a.name; }).join(' and ') + hhCmp(w.min, p.min, pv.label) + (r.label === 'today' ? ', budget ' + b + '.' : ', about ' + Math.round(w.min / days) + ' min a day.') + ' ' + w.opens + ' opens.' + est };
+}
+function hhWhenMsg(){
+  var rw = riskWindows(), byDow = [0, 0, 0, 0, 0, 0, 0], list = urges(today0() - 28 * DAY);
+  list.forEach(function(t){ byDow[new Date(t).getDay()]++; });
+  if (list.length < 8) return { kind:'when', text:'Not enough data yet: ' + list.length + ' opens in the last 4 weeks. Give it a few more days.' };
+  var top = byDow.indexOf(Math.max.apply(null, byDow)), ga = hhGuardTime(), mv = ga ? hhMoveFor(new Date(ga).getHours()) : null, bl = mv ? hhBlock(ga, mv.id) : null;
+  return { kind:'when', text:(rw.length ? 'Your riskiest hours: ' + rw.map(function(x){ return fmtHour(x.start) + '–' + fmtHour(x.end) + ' (' + x.share + '%)'; }).join(' and ') + '. ' : 'No single hour stands out. ') +
+    cap(HH_DAYS[top]) + 's are your heaviest day (' + byDow[top] + ' of ' + list.length + ' opens).', act:bl ? { type:'blocks', blocks:[bl], label:'Plan ' + bl.label + ' ' + hhWhenText(bl.at) } : null };
+}
+function hhWhyMsg(){
+  var a = today0() - 28 * DAY, w = weekStats(a, T() + 1), rw = riskWindows(), parts = [];
+  if (w.reasons){ var tot = 0, k; for (k in w.reasons.all) tot += w.reasons.all[k];
+    parts.push('Mostly ' + Object.keys(w.reasons.all).sort(function(x, y){ return w.reasons.all[y] - w.reasons.all[x]; }).slice(0, 2).map(function(x){ return x.toLowerCase() + ' (' + pct(w.reasons.all[x], tot) + '%)'; }).join(' or ')); }
+  if (rw[0]) parts.push('usually ' + fmtHour(rw[0].start) + '–' + fmtHour(rw[0].end));
+  if (w.tags && w.tags.k !== 'other') parts.push('and it\'s mostly ' + w.tags.k);
+  if (!parts.length) return { kind:'why', text:'Not enough check-in answers yet to say why. When the gate asks what\'s up, answer it, and I\'ll find the pattern.' };
+  return { kind:'why', text:parts.join(', ') + '.\n\n**The fix:** ' + hhOneFix(a, T() + 1) };
+}
+function hhDueMsg(){
+  var t0 = today0(), list = (C.finals || []).map(function(f){ return { course:f.course, t:parseDate(f.date) }; }).filter(function(f){ return f.t >= t0; }).sort(function(a, b){ return a.t - b.t; });
+  if (!list.length) return { kind:'due', text:'No exams in your settings.' + (weekGoal() ? ' Your goal this week: ' + weekGoal() + '.' : ' Set a weekly goal in your 3-day check and I\'ll keep you on it.') };
+  var d = daysBetween(T(), list[0].t), n = d <= 2 ? 3 : d <= 6 ? 2 : 1;
+  return { kind:'due', text:list.slice(0, 3).map(function(x){ var dd = daysBetween(T(), x.t); return x.course + ': ' + (dd === 0 ? 'today' : dd === 1 ? 'tomorrow' : 'in ' + dd + ' days'); }).join(' · ') + '. ' +
+    (d <= 0 ? 'Today\'s the day. No feeds before it.' : n + (n === 1 ? ' study block' : ' study blocks') + ' a day from here keeps ' + list[0].course + ' under control.'), act:moveDef('study') && d > 0 ? hhMoveAct(moveObj('study')) : null };
+}
+function hhDriftMsg(){
+  var d = hhDrift();
+  if (!d.length) return { kind:'drift', text:'Nothing\'s drifting: you\'ve done each thing you care about in the last week.' + (weekGoal() ? ' Goal this week: ' + weekGoal() + '.' : '') };
+  var ga = hhSlotFor(moveDef(d[0].id)), b = ga ? hhBlock(ga, d[0].id) : null;
+  return { kind:'drift', text:d.slice(0, 3).map(function(x){ return x.title + ': not in ' + x.days + ' days'; }).join('. ') + '.' + (b ? ' Start with ' + d[0].title.toLowerCase() + ' ' + hhWhenText(ga) + '?' : ''), act:b ? { type:'blocks', blocks:[b], label:'Add to your plan: ' + hhBlockText(b) } : null };
+}
+function hhSetupMsg(){
+  var list = scList().filter(function(x){ return x.type === 'shortcut' || x.core; }), miss = list.filter(function(x){ return !lastSeen(x.id); });
+  return { kind:'setup', text:(list.length - miss.length) + ' of ' + list.length + ' have checked in.' + (miss.length ? ' Not seen yet: ' + miss.map(function(x){ return x.name; }).join(', ') + '.' : ' All good.') +
+    (trackingOn() ? ' Real minutes are on.' : ' Minutes are estimates until the Close automation runs.') + ' Quickest setup: sign the ready-made shortcut files on your Mac (it\'s in the setup guide).', act:{ type:'setup', id:miss[0] ? miss[0].id : null, free:true, label:'Open the setup guide' } };
+}
+function hhUnknown(raw){
+  if (!hhAIOn()) return { kind:'unknown', text:'No rule of mine covers that, and on-device AI is off (Tune). Try one of these.', chips:HH_CHIPS.slice(0, 4) };
+  return { kind:'unknown', text:'No rule of mine covers that. ' + (lastSeen('honcho') ? 'Apple\'s on-device model can take it, with a short summary of your Hub. Nothing leaves your phone.' : 'Apple\'s on-device model can, once the Hub Honcho shortcut is set up (Data › iPhone setup).'),
+    act:{ type:'ai', q:String(raw).slice(0, 400), free:true, label:'✦ Ask the on-device model' }, chips:HH_CHIPS.slice(0, 4) };
+}
+function hhPingsMsg(t){
+  var cur = hhPingCap(), m = t.match(/\b(\d{1,2})\b/), n;
+  if (m) n = clamp(+m[1], 0, 12);
+  else if (/\b(off|stop|no more|mute|disable|pause|don'?t)\b/.test(t)) n = 0;
+  else if (/\b(fewer|less)\b/.test(t)) n = Math.max(1, Math.min(2, cur - 1));
+  else if (/\bmore\b/.test(t)) n = Math.max(8, cur + 2);
+  else return { kind:'pings', text:'I check in ' + (cur ? 'up to ' + cur + ' times a day' : 'never right now') + ', only when something crosses a line, and stay quiet after your wind-down. Say "2 check-ins a day" or "turn off check-ins".' };
+  if (n === cur) return { kind:'pings', text:'Already ' + (cur ? cur + ' a day.' : 'off.') };
+  return { kind:'pings', text:n ? 'Up to ' + n + ' a day, only when something crosses a line. Plans you made still get their reminder.' : 'I\'ll stay quiet. Plans you made still get their reminder, and the morning brief stays on unless you turn it off in Tune.',
+    act:{ type:'pings', n:n, label:n ? 'Check-ins: up to ' + n + ' a day (now ' + cur + ')' : 'Turn off check-ins (now ' + cur + ' a day)' } };
+}
+function hhScoreMsg(cur){
+  var sc = hhScore(recapBoundary(), cur);
+  if (!sc.days && !sc.opens) return { kind:'score', text:'No full week yet. Ask again after Sunday, or say "this week so far".' };
+  if (!cur) hhKeepScore(sc);
+  return { kind:'score', card:'score', score:sc, text:cur ? 'Your week so far (' + sc.range + ').' : 'Your scorecard for ' + sc.range + '.' };
+}
+function hhBriefMsg(){
+  var c = hhBrief();
+  return { kind:'brief', text:c.map(function(x, i){ return (i + 1) + '. **' + x.title + '**' + (x.body ? ' ' + x.body.replace(/\n/g, ' ') : ''); }).join('\n') };
+}
+function hhRoute(raw){
+  var t = hhNums(hhNorm(raw)), last = hhPending(), m, r, mv;
+  if (!t) return [{ kind:'help', text:'Ask me anything about your scrolling, or tap one of these.', chips:HH_CHIPS }];
+  if ((m = String(raw).match(/^\s*(?:ai|ask ai|apple)\s*[:,]\s*(.+)/i))) return [hhAIOn() ? { ai:m[1] } : { kind:'unknown', text:'On-device AI is off. Turn it on in Tune.' }];
+  if (last && /^(yes|yeah|yep|yup|sure|ok|okay|do it|go|go ahead|start( it)?|please|sounds good|let'?s (do it|go)|confirm|y)[.! ]*$/.test(t)) return [{ run:last.id }];
+  if (last && /^(no|nope|nah|not now|later|skip( it)?|cancel|n)[.! ]*$/.test(t)) return [{ cancel:last.id }];
+  if (/\b(turn off|stop|mute|no more|fewer|less|more|disable|pause)\b.{0,20}\b(check-?ins|pings|messages|notifications|nudges)\b|\b(check-?ins|pings)\b.{0,12}\b(a day|per day|off|less|fewer)\b|\b(stop|don'?t)\s+(messag|ping|nudg|bother)\w*\s+me\b/.test(t)) return [hhPingsMsg(t)];
+  if (/\b(clear|delete|erase|wipe|reset)\b.{0,15}\b(chat|thread|conversation)\b/.test(t)) return [{ kind:'clear', text:'This clears our conversation only. Your Hub data, plan and what I\'ve learned stay.', act:{ type:'clearchat', label:'Clear this conversation' } }];
+  var nv = hhNever(t); if (nv) return [{ kind:'never', text:nv }];
+  if (/^(hi|hey|hello|yo|sup|hiya|what'?s up|good (morning|afternoon|evening)|morning|evening)( there| honcho| head honcho| boss)?[.!? ]*$/.test(t)) return [hhGreet()];
+  if (/^(help|\?|commands|menu)[.!? ]*$|\bwhat can you do\b|\bhow do you work\b|\bwhat do you do\b|\bwho are you\b|\bwhat are you\b/.test(t)) return [hhHelp()];
+  if (/^(thanks|thank you|thx|ty|great|nice|cool|perfect|got it|ok|okay|k|awesome|good)( so much| a lot| man| honcho)?[.!? ]*$/.test(t)) return [{ kind:'ack', text:hhTone('Anytime.', 'Sure. Now go do the thing.', 'Anytime. You\'re doing the work.') }];
+  if (/\bscore ?card\b|\bhow did (i|my week) (do|go)\b|\bweek(ly)? (review|recap|report)\b|\b(this )?week so far\b/.test(t)) return [hhScoreMsg(/\b(this week|so far)\b/.test(t))];
+  if (/\bplan\b.*\bweek\b|\bweek ?plan\b/.test(t)) return [hhWeekMsg()];
+  if (/\b(brief|today'?s plan)\b|\bwhat'?s (on )?(for )?(today|the plan)\b/.test(t)) return [hhBriefMsg()];
+  if (/\b(should|can|may|is it (ok|fine|okay)( to)?|worth)\b.*\b(scroll|go on|open|watch|check|reels|shorts|feed)\b/.test(t)) return [hhShould()];
+  if ((m = t.match(/\b(?:tomorrow'?s first move|first move tomorrow|first thing tomorrow)\b[:,]?\s*(?:is |will be |i'?ll )?(.+)/))) return [{ kind:'plan', text:'Saved for the morning, if you say so.', act:{ type:'plan', text:cap(m[1]).slice(0, 120), label:'Save as tomorrow\'s first move: ' + cap(m[1]).slice(0, 120) } }];
+  if (/\b(plan|schedule|remind|block|put|add|book)\b/.test(t) && (r = hhWhen(t)) && /\b(at|@|around|by)\s*\d|\d(:\d\d|\s*(am|pm))/.test(t)) return [hhBlockMsg(t, r)];
+  if (/\bplan\b.*\btomorrow\b/.test(t)) return [hhDayMsg(nextDay(today0()), 'tomorrow')];
+  if (/\bplan\b.*\b(night|tonight|evening|today|day|rest of)\b|^plan$/.test(t)) return [hhDayMsg(today0(), 'tonight')];
+  if ((m = t.match(/\bbudget\b.*?\b(\d{1,3})\b|\b(\d{1,3})\b.{0,20}\bbudget\b/)) && /\b(set|change|make|lower|raise|drop|cut|increase|decrease|move|put|update|to)\b/.test(t)) return [hhBudgetMsg(+(m[1] || m[2]))];
+  if (/\bwind ?down\b/.test(t) && (r = t.match(/\b(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/)) && /\b(set|change|make|move|at|to)\b/.test(t)) return [hhWindMsg(r)];
+  if ((m = t.match(/\b(?:hide|stop suggesting|stop showing|mute|don'?t suggest)\s+(?:the\s+)?(.+)/)) && (mv = hhMoveIn(m[1]))){ var md = moveObj(mv); return [{ kind:'hide', text:'Hiding it clears it from your moves for a week. For good, tell me "no ' + md.title.toLowerCase() + ' suggestions".', act:{ type:'hide', id:mv, days:7, label:'Hide ' + md.title + ' from your moves for 7 days' } }]; }
+  if ((m = String(raw).match(/^\s*(?:remember(?: that)?|note(?: that)?|fyi|for the record)\s*[:,]?\s*(.+)/i))) return [hhRemember(m[1])];
+  if (/^(i (prefer|like|love|hate|don'?t like|care about)|be (more )?(blunt|direct|gentle|nicer|kinder)|(less|fewer) (messages|pings|check-?ins)|no (more )?\w+ suggestions)\b/.test(t)) return [hhRemember(raw)];
+  if ((/^(start|begin|do|run|let'?s|time to|i (want|need) to|i'?ll|help me)\b/.test(t) || /\b(timer|focus block|study block|pomodoro)\b/.test(t)) && (mv = hhMoveIn(t) || (/\b(timer|focus|pomodoro)\b/.test(t) && moveDef('study') ? 'study' : null)) && (r = hhStartMsg(t, mv))) return [r];
+  if (/\b(book|movie|film|something to (read|watch))\b/.test(t) && /\b(find|pick|recommend|suggest|give|want|need|what should)\b/.test(t) && moveDef('pick')) return [{ kind:'pick', text:'I\'ll pull from your picks. Save the good ones.', act:{ type:'move', id:'pick', free:true, label:'Find me a book or movie' } }];
+  if ((r = hhFeeling(t))) return [hhFeelMsg(r)];
+  if (/\bback ?up\b|\bexport\b|\bsave (my )?data\b/.test(t)) return [{ kind:'backup', text:'Last backup: ' + (S.lastExport ? ago(S.lastExport) : 'never') + '. This saves a full copy to iCloud Drive › Shortcuts › Hub › backups.', act:{ type:'backup', label:'Back up to iCloud Drive (copies your data and runs Hub Backup)' } }];
+  if (/\bsync\b|\bpull (in )?(the |my )?log\b/.test(t)) return [{ kind:'sync', text:'Hub Sync brings waiting log lines from your shortcuts in here. Last sync: ' + (S.syncs.length ? ago(S.syncs[S.syncs.length - 1].t) : 'never') + '.', act:{ type:'sync', label:'Run Hub Sync' } }];
+  if (/\b(set ?up|shortcuts?|automations?|not working|broken|tracking|real minutes)\b/.test(t)) return [hhSetupMsg()];
+  if (/\b(exams?|finals?|tests?|due|deadlines?|midterms?)\b/.test(t)) return [hhDueMsg()];
+  if (/\b(drift\w*|neglect\w*|skipping|goals?|haven'?t (done|been))\b/.test(t)) return [hhDriftMsg()];
+  if (/\bwhy\b|\breasons?\b|\btriggers?\b|\bpatterns?\b/.test(t)) return [hhWhyMsg()];
+  if (/\b(when|what time|which hours?|what hours?|time of day)\b/.test(t) && !/\bhow\b/.test(t)) return [hhWhenMsg()];
+  if (/\bhow am i doing\b|\bhow'?s it going\b|\bprogress\b|\bstatus\b|\boverview\b|\bsummary\b|\bupdate me\b|\bhow am i\b/.test(t)) return [hhOverview()];
+  if ((r = hhStatsMsg(t))) return [r];
+  return [hhUnknown(raw)];
+}
+// remote: the text came in a link (Siri, the Hub Honcho shortcut). It gets an answer, but it can't confirm,
+// start the AI, or change what Head Honcho knows about you. Only a tap in the app does that.
+function hhSend(raw, remote){
+  raw = String(raw || '').trim().slice(0, 500); if (!raw) return null;
+  hhUse().asks++;
+  hhPush({ who:'me', text:raw, via:remote ? 'siri' : undefined });
+  var out = null;
+  hhRoute(raw).forEach(function(s){
+    if (remote && (s.run || s.cancel || s.ai || s.profile)){ out = hhPush({ who:'hh', kind:'ack', text:'Say that here in the app and I\'ll do it.' }); return; }
+    if (s.run){ var m = hhMsg(s.run); if (m && m.act){ hhDo(m); out = hhPush({ who:'hh', kind:'ack', text:'Done: ' + m.act.label + '.' }); } return; }
+    if (s.cancel){ var mc = hhMsg(s.cancel); if (mc && mc.act) mc.act.state = 'no'; out = hhPush({ who:'hh', kind:'ack', text:'OK, not now.' }); return; }
+    if (s.ai){ out = hhPush({ who:'hh', kind:'ai-wait', text:'Asking Apple\'s on-device model. The answer comes back here.' }); hhAskAI(s.ai); return; }
+    if (s.profile){ var h = hh(); h.profile = (h.profile ? h.profile.replace(/\s+$/, '') + '\n' : '') + s.profile; }
+    var msg = Object.assign({ who:'hh' }, s); delete msg.profile;
+    out = hhPush(msg);
+  });
+  save();
+  return out;
+}
+
+/* acting: free things just happen, ask-first things only after your tap, never-things can't be expressed at all */
+function hhRun(a){
+  if (!a) return;
+  switch (a.type){
+    case 'move': var mv = moveDef(a.id); if (!mv) break; if ((mv.action || {}).type === 'capture') showTab('hub'); runMove(a.id, 'honcho'); break;
+    case 'timer':
+      if (a.move){ var st = S.moves[a.move] = S.moves[a.move] || {}; st.lastDone = T(); log('move_chosen', null, { move:a.move, source:'honcho' }); }
+      go(shortcut('Hub Timer', a.min + '|' + (a.name || 'Focus'))); break;
+    case 'block':
+      var b = hhBlockById(a.id); if (!b) break; b.state = 'done';
+      if (b.move && moveDef(b.move)){ var bm = moveDef(b.move), ba = bm.action || {};
+        if (ba.type === 'timer' && b.min !== ba.minutes){ var sb = S.moves[b.move] = S.moves[b.move] || {}; sb.lastDone = T(); log('move_chosen', null, { move:b.move, source:'honcho_plan' }); go(shortcut('Hub Timer', b.min + '|' + b.label)); }
+        else runMove(b.move, 'honcho_plan'); }
+      else go(shortcut('Hub Timer', b.min + '|' + b.label));
+      break;
+    case 'blocks': var h = hh(); (a.blocks || []).forEach(function(x){ if (!hhBlockById(x.id)) h.plan.push(Object.assign({}, x, { state:'planned' })); });
+      h.plan.sort(function(x, y){ return x.at - y.at; }); log('plan_set', null, { blocks:(a.blocks || []).length, via:'honcho' }); toast('Added to your plan.'); break;
+    case 'budget': S.settings.budgetMin = a.min; log('budget_set', null, { min:a.min, via:'honcho' }); toast('Budget set to ' + a.min + ' min a day.'); break;
+    case 'winddown': S.settings.windDown = a.time; log('winddown_set', null, { at:a.time }); toast('Wind-down moved.'); break;
+    case 'plan': S.captures.push({ t:T(), text:a.text, kind:'plan' }); log('plan_set', null, { via:'honcho' }); toast('Saved for the morning.'); break;
+    case 'plandone': var lp = lastPlan(); if (lp){ lp.done = T(); log('plan_done', null, {}); } break;
+    case 'hide': var hs = S.moves[a.id] = S.moves[a.id] || {}; hs.hiddenUntil = T() + (a.days || 7) * DAY; log('move_hidden', null, { move:a.id, via:'honcho' }); break;
+    case 'backup': icloudBackup(); break;
+    case 'sync': go('shortcuts://run-shortcut?name=' + encodeURIComponent('Hub Sync')); break;
+    case 'setup': openSetup(a.id); break;
+    case 'tab': showTab(a.tab); break;
+    case 'qn': QN_FORCE = true; QN_OPEN = true; showTab('hub'); renderPinned(); break;
+    case 'ai': if (!hhAIOn()){ toast('On-device AI is off. Turn it on in Tune.'); break; } hhPush({ who:'hh', kind:'ai-wait', text:'Asking Apple\'s on-device model. The answer comes back here.' }); hhAskAI(a.q); break;
+    case 'pings': hh().set.pings = clamp(+a.n || 0, 0, 12); toast(a.n ? 'Up to ' + a.n + ' check-ins a day.' : 'Check-ins off.'); break;
+    case 'clearchat': hh().thread = []; HH_VIEW.more = false; toast('Conversation cleared.'); break;
+  }
+  save();
+}
+function hhDo(m){ if (!m || !m.act || m.act.state === 'done') return; if (!m.act.free) m.act.state = 'done'; m.read = true; hhRun(m.act); save(); }
+function hhFeedback(m, v){
+  var h = hh(), prev = m.fb || 0; if (prev === v) v = 0;
+  function bump(k){ var f = h.fb[k] = h.fb[k] || { up:0, down:0 }; if (prev === 1) f.up--; if (prev === -1) f.down--; if (v === 1) f.up++; if (v === -1) f.down++; f.up = Math.max(0, f.up); f.down = Math.max(0, f.down); }
+  if (m.kind) bump(m.kind);
+  if (m.act && m.act.type === 'move') bump('move:' + m.act.id);
+  if (v) m.fb = v; else delete m.fb;
+  save(); return v;
+}
+function hhBriefFb(k, v){
+  var bs = hhBriefState(), prev = bs.fb[k] || 0, h = hh(), f = h.fb['brief:' + k] = h.fb['brief:' + k] || { up:0, down:0 }; if (prev === v) v = 0;
+  if (prev === 1) f.up = Math.max(0, f.up - 1); if (prev === -1) f.down = Math.max(0, f.down - 1); if (v === 1) f.up++; if (v === -1) f.down++;
+  bs.fb[k] = v; save(); return v;
+}
+
+/* drawing it */
+function hhActHTML(m){
+  var a = m.act; if (!a) return '';
+  if (a.state === 'done') return '<div class="hh-act done">✓ ' + esc(a.label) + '</div>';
+  if (a.state === 'no') return '<div class="hh-act no">Not now: ' + esc(a.label) + '</div>';
+  if (a.free) return '<div class="row"><button class="btn" data-act="hh-do" data-id="' + m.id + '">' + esc(a.label) + '</button></div>';
+  return '<div class="hh-act"><div class="tiny">Asks first. Tapping Do it does exactly this:</div><div class="hh-what">' + esc(a.label) + '</div>' +
+    '<div class="row"><button class="btn" data-act="hh-no" data-id="' + m.id + '">Not now</button><button class="btn primary" data-act="hh-do" data-id="' + m.id + '">Do it</button></div></div>';
+}
+function hhScoreHTML(sc){
+  function row(l, v){ return '<li><span class="muted">' + l + '</span><span>' + hhRich(v) + '</span></li>'; }
+  var trend = hh().scores.filter(function(x){ return !x.cur; }).slice(-6).map(function(x){ return x.min; });
+  return '<div class="hh-score"><ul class="list">' + row('Planned vs done', sc.planned) + row('Time', sc.time) + row('Slipped', sc.slipped) + row('Wins', sc.wins) + row('One fix', sc.fix) + row('Next week', sc.next) + '</ul>' +
+    (trend.length >= 2 ? '<div class="tiny">Scroll minutes by week: ' + trend.join(' → ') + '</div>' : '') + '</div>';
+}
+function hhMsgHTML(m){
+  var me = m.who === 'me', h = '<div class="hh-msg ' + (me ? 'me' : 'hh') + (m.proactive ? ' pro' : '') + '" id="hm-' + m.id + '">';
+  if (!me && (m.ai || m.proactive)) h += '<div class="hh-tag">' + (m.ai ? '✦ On-device AI' : 'Head Honcho checked in · ' + fmtTime(new Date(m.t))) + '</div>';
+  h += hhRich(m.text);
+  if (m.steps) h += '<ol class="hh-steps">' + m.steps.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+  if (m.blocks) h += '<ul class="hh-blocks">' + m.blocks.map(function(b){ return '<li>' + esc(hhBlockText(b)) + '</li>'; }).join('') + '</ul>';
+  if (m.card === 'score' && m.score) h += hhScoreHTML(m.score);
+  if (m.act) h += hhActHTML(m);
+  if (m.chips) h += '<div class="chips">' + m.chips.map(function(c){ return '<button class="chip" data-act="hh-chip" data-val="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+  if (!me && m.kind !== 'ack' && m.kind !== 'ai-wait') h += '<div class="hh-fb"><button data-act="hh-fb" data-id="' + m.id + '" data-val="1" class="' + (m.fb === 1 ? 'on' : '') + '" aria-label="Helpful">👍</button><button data-act="hh-fb" data-id="' + m.id + '" data-val="-1" class="' + (m.fb === -1 ? 'on' : '') + '" aria-label="Not helpful">👎</button></div>';
+  return h + '</div>';
+}
+function hhBriefCardHTML(c){
+  var bs = hhBriefState(), f = bs.fb[c.k] || 0, done = bs.done[c.k], a = c.act;
+  return '<div class="hh-bcard" style="--c:var(--' + c.c + ')"><div class="bt"><i></i><span>' + esc(c.title) + '</span></div>' + (c.body ? '<div class="bb">' + esc(c.body) + '</div>' : '') +
+    (a ? (done ? '<div class="hh-act done" style="margin-top:8px">✓ ' + esc(a.label) + '</div>' : (a.free ? '' : '<div class="tiny" style="margin-top:8px">Asks first. Tapping does exactly this:</div>') +
+      '<button class="btn' + (a.free ? '' : ' primary') + ' hh-bbtn" data-act="hh-bdo" data-k="' + c.k + '">' + esc(a.label) + '</button>') : '') +
+    '<div class="hh-fb"><button data-act="hh-bfb" data-k="' + c.k + '" data-val="1" class="' + (f === 1 ? 'on' : '') + '" aria-label="Helpful">👍</button><button data-act="hh-bfb" data-k="' + c.k + '" data-val="-1" class="' + (f === -1 ? 'on' : '') + '" aria-label="Not helpful">👎</button></div></div>';
+}
+function hhPlanRow(b){
+  var due = b.state === 'planned' && T() >= b.at - 10 * MIN, past = b.state === 'planned' && T() > b.at + 2 * HOUR;
+  return '<li><span>' + (b.state === 'done' ? '✓ ' : b.state === 'skipped' ? '– ' : past ? '⚠ ' : '') + esc(hhBlockText(b)) + '</span><span style="flex:none;display:flex;gap:10px">' +
+    (b.state === 'planned' ? (due && !past ? '<button class="small" style="color:var(--read);font-weight:700" data-act="hh-bstart" data-id="' + b.id + '">Start</button>' : '') +
+      '<button class="small muted" data-act="hh-block" data-id="' + b.id + '" data-val="done">Done</button><button class="small muted" data-act="hh-block" data-id="' + b.id + '" data-val="skipped">Skip</button>' : '') + '</span></li>';
+}
+function hhHubCard(){
+  if (FROM) return '';
+  var h = hh(), dk = dayKey(T()), un = hhUnread(), due = un.filter(function(m){ return m.kind === 'plan' && m.act && !m.act.state; });
+  function msgCard(m, n){
+    return '<div class="card hh-hub"><div class="hh-head"><span class="hh-tag">Head Honcho' + (n > 1 ? ' · ' + n + ' new' : '') + '</span><button class="tiny" style="padding:4px 0" data-act="hh-read" data-id="' + m.id + '">Dismiss</button></div>' +
+      '<div style="font-size:16px;margin-top:2px">' + hhRich(m.text) + '</div>' + (m.act && !m.act.state ? hhActHTML(m) : '') +
+      '<button class="btn full" style="margin-top:10px" data-act="hh-open">Open Head Honcho</button></div>';
+  }
+  if (due.length) return msgCard(due[due.length - 1], un.length);
+  if (hhBriefOn() && h.briefOpen !== dk){
+    var c = hhBrief();
+    if (c.length) return '<div class="card hh-hub"><span class="hh-tag">Head Honcho · morning brief</span><div style="font-size:18px;font-weight:700;margin-top:4px">' + esc(c[0].title) + '</div>' +
+      (c.length > 1 ? '<div class="small muted" style="margin-top:2px">' + esc(c.slice(1).map(function(x){ return x.title; }).join(' · ')) + '</div>' : '') +
+      (un.length ? '<div class="small" style="margin-top:6px">Also ' + un.length + ' new ' + (un.length === 1 ? 'message' : 'messages') + '.</div>' : '') +
+      '<div class="row"><button class="btn" style="flex:none;padding:10px 18px" data-act="hh-brief-later">Later</button><button class="btn primary" data-act="hh-open">Read it (' + c.length + (c.length === 1 ? ' card)' : ' cards)') + '</button></div></div>';
+  }
+  if (un.length) return msgCard(un[un.length - 1], un.length);
+  return '';
+}
+function hhBadge(){ var b = $('#hhBadge'), n = hhUnread().length; if (b){ b.textContent = n; b.hidden = !n; } }
+function renderHoncho(){
+  var h = hh(), dk = dayKey(T()), brief = hhBrief(), u = hhUse(), hr = now().getHours();
+  var html = '<div class="hh-top"><h1 class="title" style="margin:0">Head Honcho</h1><button class="btn hh-tune" data-act="hh-tune">Tune</button></div>' +
+    '<div class="small muted" style="margin:2px 2px 0">Sees your whole Hub, does the math, and asks before it acts. It never hands out passes.</div>';
+  if (brief.length) html += '<div class="card"><div class="hh-head"><h2 style="font-size:19px;margin:0">' + (hr >= 6 && hr < 14 ? 'Morning brief' : 'Today\'s brief') + '</h2><span class="tiny">' + esc(fmtDay(T(), { weekday:'short', month:'short', day:'numeric' })) + '</span></div>' + brief.map(hhBriefCardHTML).join('') + '</div>';
+  var up = h.plan.filter(function(p){ return p.at > T() - 6 * HOUR && p.at < T() + 7 * DAY; });
+  if (up.length) html += '<div class="card"><h2 style="font-size:17px">Your plan</h2><ul class="list">' + up.slice(0, 8).map(hhPlanRow).join('') + '</ul>' +
+    (up.length > 8 ? '<div class="tiny" style="margin-top:6px">+' + (up.length - 8) + ' more this week</div>' : '') + '</div>';
+  var th = h.thread, shown = HH_VIEW.more ? th : th.slice(-30);
+  html += '<div class="hh-thread" id="hhThread">' + (th.length > shown.length ? '<button class="btn" style="align-self:center;min-height:34px;font-size:14px" data-act="hh-more">Show earlier</button>' : '') +
+    (th.length ? shown.map(hhMsgHTML).join('') : '<div class="hh-msg hh">' + hhRich(hhGreet().text + '\n\nAsk me about your numbers, have me plan your night or week, or tell me what you care about. I\'ll check in when something crosses a line, ' + hhPingCap() + ' times a day at most.') + '</div>') + '</div>';
+  html += '<div class="chips hh-chips">' + HH_CHIPS.map(function(c){ return '<button class="chip" data-act="hh-chip" data-val="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+    '<div class="hh-compose"><input type="text" id="hhInput" placeholder="Ask Head Honcho" enterkeyhint="send" autocomplete="off" maxlength="500"><button class="btn primary" data-act="hh-send" aria-label="Send">↑</button></div>' +
+    '<div class="tiny" style="margin:10px 4px 0">Today: ' + u.asks + (u.asks === 1 ? ' question, ' : ' questions, ') + u.ai + ' on-device AI ' + (u.ai === 1 ? 'call' : 'calls') + ', ' + Math.min(u.pings, hhPingCap()) + ' of ' + hhPingCap() + ' check-ins.</div>';
+  var old = $('#hhInput'), draft = old ? old.value : '', foc = !!old && document.activeElement === old;
+  HH_VIEW.brief = brief;
+  $('#honchoView').innerHTML = html;
+  var ni = $('#hhInput'); if (ni && draft) ni.value = draft; if (ni && foc) ni.focus({ preventScroll:true });
+  var ch = false; h.thread.forEach(function(m){ if (m.proactive && !m.read){ m.read = true; ch = true; } });
+  if (h.briefOpen !== dk && brief.length){ h.briefOpen = dk; ch = true; }
+  if (ch) save();
+  hhBadge();
+}
+function hhRefresh(){ if (!$('#honchoView').hidden) renderHoncho(); if (!$('#hubView').hidden) renderPinned(); hhBadge(); }
+function hhSendUI(text){
+  var inp = $('#hhInput'), q = text != null ? text : (inp ? inp.value : '');
+  if (!String(q).trim()){ if (inp) inp.focus(); return; }
+  var keep = text == null && inp && document.activeElement === inp;
+  hhSend(q);
+  if (inp) inp.value = '';
+  if ($('#honchoView').hidden) showTab('honcho'); else renderHoncho();
+  hhScrollEnd();
+  if (keep){ var ni = $('#hhInput'); if (ni) ni.focus({ preventScroll:true }); }
+}
+// Brief cards run exactly what was on screen when you tapped.
+function hhBriefDo(k){
+  var c = (HH_VIEW.brief || hhBrief()).filter(function(x){ return x.k === k; })[0]; if (!c || !c.act) return;
+  if (!c.act.free) hhBriefState().done[k] = 1;
+  hhRun(c.act); save(); hhRefresh();
+}
+function hhScrollEnd(){ var c = $('.hh-compose'); if (c) setTimeout(function(){ c.scrollIntoView({ block:'end', behavior:'smooth' }); }, 30); }
+function openTune(){
+  var h = hh(), pr = hhProfile(), took = [], days = [], i, k, d = today0();
+  if (pr.tone) took.push(pr.tone === 'blunt' ? 'Talks to you bluntly' : 'Goes easy on you');
+  Object.keys(pr.mute).forEach(function(id){ took.push('Never suggests ' + moveDef(id).title); });
+  Object.keys(pr.boost).forEach(function(id){ took.push('Ranks ' + moveDef(id).title + ' higher'); });
+  if (pr.pings) took.push('Checks in at most ' + pr.pings + ' times a day');
+  if (!pr.brief) took.push('Skips the morning brief');
+  var liked = [], disliked = [];
+  for (k in h.fb){ var s = hhFbScore(k), nm = k.indexOf('move:') === 0 ? (moveDef(k.slice(5)) || {}).title : HH_KIND_NAME[k] || k;
+    if (!nm) continue; if (s > 0) liked.push(nm); if (s < 0) disliked.push(nm + (s <= -3 ? ' (muted)' : '')); }
+  for (i = 0; i < 7; i++){ var dk = dayKey(d), u = h.usage[dk] || { asks:0, ai:0, pings:0 }; days.push('<li><span>' + esc(fmtDay(d, { weekday:'short', month:'short', day:'numeric' })) + '</span><span class="tiny">' + u.asks + ' asked · ' + u.ai + ' AI · ' + u.pings + ' check-ins</span></li>'); d = dayStart(d - 12 * HOUR); }
+  var pc = hhPingCap();
+  $('#sheetRoot').innerHTML = '<div class="sheet-back" data-act="sheet-close-bg"><div class="sheet" role="dialog" aria-label="Tune Head Honcho"><div class="grab"></div>' +
+    '<h2 style="margin:0;font-size:22px">Tune Head Honcho</h2>' +
+    '<label class="f" for="hhProfile">What it should know about you</label><textarea id="hhProfile" placeholder="e.g. Exams first. No gym suggestions. Be blunt. Fewer check-ins." style="min-height:96px">' + esc(h.profile) + '</textarea>' +
+    '<div class="tiny" style="margin-top:4px">It reads this every time it suggests something, and sends a short version to the on-device model.</div>' +
+    (took.length ? '<div class="small" style="margin-top:8px"><b>What it took from this:</b> ' + esc(took.join(' · ')) + '</div>' : '') +
+    '<label class="f">Check-ins a day</label><div class="seg2">' + [0, 2, 3, 5, 8].map(function(n){ return '<button class="chip' + (pc === n ? ' on' : '') + '" data-act="hh-pings" data-val="' + n + '">' + (n ? n : 'Off') + '</button>'; }).join('') + '</div>' +
+    '<div class="tiny" style="margin-top:4px">Quiet after your wind-down, except plans you made and late-night opens.</div>' +
+    '<label class="f">Morning brief on the Hub tab</label><div class="seg2"><button class="chip' + (h.set.brief !== false ? ' on' : '') + '" data-act="hh-brief-set" data-val="on">On</button><button class="chip' + (h.set.brief === false ? ' on' : '') + '" data-act="hh-brief-set" data-val="off">Off</button></div>' +
+    '<label class="f">Apple\'s on-device AI</label><div class="seg2"><button class="chip' + (hhAIOn() ? ' on' : '') + '" data-act="hh-ai-set" data-val="on">On</button><button class="chip' + (!hhAIOn() ? ' on' : '') + '" data-act="hh-ai-set" data-val="off">Off</button></div>' +
+    '<div class="tiny" style="margin-top:4px">For questions no rule covers. It runs through your Hub Honcho shortcut, only when you tap, and never leaves your phone.</div>' +
+    (liked.length || disliked.length ? '<div class="small" style="margin-top:12px">' + (liked.length ? '<b>More of:</b> ' + esc(liked.join(', ')) + '<br>' : '') + (disliked.length ? '<b>Less of:</b> ' + esc(disliked.join(', ')) : '') + '</div>' : '') +
+    '<h3 class="sub">How it decides</h3><ul class="list">' + HH_TIERS.map(function(x){ return '<li style="display:block"><b>' + esc(x[0]) + '</b><div class="small muted">' + esc(x[1]) + '</div></li>'; }).join('') + '</ul>' +
+    '<h3 class="sub">Usage, last 7 days</h3><ul class="list">' + days.join('') + '</ul>' +
+    '<div class="tiny" style="margin-top:6px">Rules answer most questions on the spot. "AI" counts trips to Apple\'s on-device model through the Hub Honcho shortcut. Nothing goes to any other AI.</div>' +
+    '<button class="btn primary full" style="margin-top:14px" data-act="hh-tune-save">Save</button>' +
+    '<button class="btn full" style="margin-top:8px;color:' + (HH_VIEW.clear ? '#ff6961' : 'inherit') + '" data-act="hh-clear">' + (HH_VIEW.clear ? 'Tap again to clear the chat' : 'Clear the chat') + '</button>' +
+    '<div class="tiny" style="margin-top:4px">Clearing the chat keeps your Hub data, plan and what it learned.</div></div></div>';
 }
 
 /* ---------- export / import ---------- */
@@ -1823,9 +2836,9 @@ function mergeIn(o){
   // The same pass can carry slightly different times in each copy, so match within 3 minutes.
   (o.sessions || []).forEach(function(x){
     if (!x || !x.app || S.deleted[sKey(x)]) return;
-    var near = nearSession(x.app, x.start);
+    var near = sameSession(x);
     if (!near){ S.sessions.push(x); added++; return; }
-    if (near.src === 'shortcut' && x.src !== 'shortcut') Object.assign(near, x);
+    if (near.src === 'shortcut' && x.src !== 'shortcut'){ Object.assign(near, x); if (!x.src) delete near.src; }
     else { if (!near.tag && x.tag) near.tag = x.tag; if (near.manualMin == null && x.manualMin != null) near.manualMin = x.manualMin; }
   });
   union('log', logKey);
@@ -1845,6 +2858,28 @@ function mergeIn(o){
   S.streakBest = Math.max(S.streakBest || 0, o.streakBest || 0);
   var lq = latestQ(); if (lq && lq.answers.book){ S.book.title = lq.answers.book; if (lq.answers.page) S.book.page = lq.answers.page; }
   if (o.settings && o.settings.budgetMin && !S.settings.budgetMin) S.settings.budgetMin = o.settings.budgetMin;
+  if (o.honcho && typeof o.honcho === 'object') added += hhMerge(o.honcho);
+  return added;
+}
+function hhMerge(oh){
+  var h = hh(), added = 0, k;
+  function byId(list, idf, take){
+    var have = {}; list.forEach(function(x, i){ have[idf(x)] = i; });
+    return function(x){ if (!x) return; var key = idf(x); if (have[key] == null){ have[key] = list.length; list.push(x); added++; } else if (take) take(list[have[key]], x); };
+  }
+  (Array.isArray(oh.thread) ? oh.thread : []).forEach(byId(h.thread, function(m){ return m.id; }, function(a, b){ if (b.read) a.read = true; if (b.act && b.act.state && a.act && !a.act.state) a.act.state = b.act.state; }));
+  var rank = { planned:0, skipped:1, done:2 };
+  (Array.isArray(oh.plan) ? oh.plan : []).forEach(byId(h.plan, function(b){ return b.id; }, function(a, b){ if ((rank[b.state] || 0) > (rank[a.state] || 0)) a.state = b.state; }));
+  (Array.isArray(oh.scores) ? oh.scores : []).forEach(byId(h.scores, function(x){ return x.wk; }));
+  h.thread.sort(byT); h.plan.sort(function(a, b){ return a.at - b.at; }); h.scores.sort(function(a, b){ return a.wk < b.wk ? -1 : 1; });
+  if (h.thread.length > 300) h.thread.splice(0, h.thread.length - 300);
+  for (k in (oh.fb || {})){ var f = h.fb[k] = h.fb[k] || { up:0, down:0 }, g = oh.fb[k] || {}; f.up = Math.max(f.up || 0, g.up || 0); f.down = Math.max(f.down || 0, g.down || 0); }
+  for (k in (oh.usage || {})){ var u = h.usage[k] = h.usage[k] || { asks:0, ai:0, pings:0 }, v = oh.usage[k] || {}; ['asks', 'ai', 'pings'].forEach(function(f2){ u[f2] = Math.max(u[f2] || 0, v[f2] || 0); }); }
+  for (k in (oh.sent || {})) if (!h.sent[k]) h.sent[k] = oh.sent[k];
+  for (k in (oh.set || {})) if (h.set[k] === undefined) h.set[k] = oh.set[k];
+  if (!h.profile && typeof oh.profile === 'string') h.profile = oh.profile;
+  if ((oh.lastAI || 0) > (h.lastAI || 0)) h.lastAI = oh.lastAI;
+  if ((oh.lastSiri || 0) > (h.lastSiri || 0)) h.lastSiri = oh.lastSiri;
   return added;
 }
 function copyForSync(){
@@ -1945,6 +2980,7 @@ document.addEventListener('click', function(e){
       else if (tid === 'open') go(shortcut('Hub Open', 'Notes'));
       else if (tid === 'sync') go('shortcuts://run-shortcut?name=' + encodeURIComponent('Hub Sync'));
       else if (tid === 'backup') icloudBackup();
+      else if (tid === 'honcho'){ hh().pendingAI = { q:'Setup test', t:T() }; save(); go(shortcut('Hub Honcho', 'Reply with exactly this sentence and nothing else: Head Honcho is connected.')); }
       break;
     case 'd-range': DR = +v; DDAY = null; DLIM = 80; DEDIT = null; renderData(); break;
     case 'd-filter': DF = v; DLIM = 80; refreshHistChips(); refreshHist(); break;
@@ -1977,6 +3013,27 @@ document.addEventListener('click', function(e){
     case 'plan-done': case 'plan-skip':
       var lp = lastPlan(); if (lp){ lp.done = act === 'plan-done' ? T() : -1; if (act === 'plan-done') log('plan_done', null, {}); else save(); }
       if (act === 'plan-done') toast('Nice. That\'s the day started right.'); renderPinned(); break;
+    case 'hh-open': showTab('honcho'); break;
+    case 'hh-send': hhSendUI(); break;
+    case 'hh-chip': hhSendUI(v); break;
+    case 'hh-do': var hd = hhMsg(el.dataset.id); if (hd){ hhDo(hd); hhRefresh(); } break;
+    case 'hh-no': var hn = hhMsg(el.dataset.id); if (hn && hn.act){ hn.act.state = 'no'; hn.read = true; save(); hhRefresh(); } break;
+    case 'hh-fb': var hf = hhMsg(el.dataset.id); if (hf){ hhFeedback(hf, +v); hhRefresh(); } break;
+    case 'hh-read': hhUnread().forEach(function(m){ m.read = true; }); save(); hhRefresh(); break;
+    case 'hh-bdo': hhBriefDo(el.dataset.k); break;
+    case 'hh-bfb': hhBriefFb(el.dataset.k, +v); hhRefresh(); break;
+    case 'hh-brief-later': hh().briefOpen = dayKey(T()); save(); renderPinned(); break;
+    case 'hh-block': var hb = hhBlockById(el.dataset.id); if (hb && (v === 'done' || v === 'skipped')){ hb.state = v; log('plan_block', null, { state:v, move:hb.move }); } hhRefresh(); break;
+    case 'hh-bstart': hhRun({ type:'block', id:el.dataset.id }); hhRefresh(); break;
+    case 'hh-more': HH_VIEW.more = true; renderHoncho(); break;
+    case 'hh-tune': HH_VIEW.clear = false; openTune(); break;
+    case 'hh-tune-save': var tp = $('#hhProfile'); if (tp) hh().profile = tp.value.trim().slice(0, 2000); save(); $('#sheetRoot').innerHTML = ''; toast('Saved. Head Honcho reads this every time.'); hhRefresh(); break;
+    case 'hh-pings': case 'hh-brief-set': case 'hh-ai-set':
+      var hs = hh().set; if (act === 'hh-pings') hs.pings = clamp(+v || 0, 0, 12); else if (act === 'hh-brief-set') hs.brief = v === 'on'; else hs.ai = v === 'on';
+      save(); document.querySelectorAll('[data-act="' + act + '"]').forEach(function(b){ b.classList.toggle('on', b.dataset.val === v); }); break;
+    case 'hh-clear':
+      if (!HH_VIEW.clear){ HH_VIEW.clear = true; el.textContent = 'Tap again to clear the chat'; el.style.color = '#ff6961'; break; }
+      HH_VIEW.clear = false; HH_VIEW.more = false; hh().thread = []; save(); $('#sheetRoot').innerHTML = ''; toast('Conversation cleared.'); hhRefresh(); break;
     case 'paste-load': var pb = $('#pasteBox'); if (pb && pb.value.trim()) importText(pb.value); else toast('Paste the settings text first.'); break;
   }
 });
@@ -1985,7 +3042,9 @@ $('#capture') && document.addEventListener('keydown', function(e){
   if (e.target.id === 'capInput'){ var b = $('[data-act="cap"][data-kind="business"]'); b && b.click(); }
   if (e.target.id === 'planInput'){ var w = $('[data-act="wd-done"]'); w && w.click(); }
   if (e.target.id === 'histSearch') e.target.blur();
+  if (e.target.id === 'hhInput'){ e.preventDefault(); hhSendUI(); }
 });
+document.addEventListener('change', function(e){ if (e.target.id === 'hhProfile'){ hh().profile = e.target.value.trim().slice(0, 2000); save(); } });
 // History search updates only the list, so the keyboard stays up.
 document.addEventListener('input', function(e){ if (e.target.id === 'histSearch'){ DQ = e.target.value; DLIM = 80; refreshHist(); } });
 function refreshHistChips(){ document.querySelectorAll('[data-act="d-filter"]').forEach(function(b){ b.classList.toggle('on', b.dataset.val === DF); }); }
@@ -2076,23 +3135,36 @@ function renderAll(){
   renderHero(); renderToday(); renderPinned(); renderCheckin(); renderMoves(); renderCapture(); renderZone(); renderDebug();
   if (!$('#insightsView').hidden) renderInsights();
   if (!$('#dataView').hidden) renderData();
+  if (!$('#honchoView').hidden) renderHoncho();
+  hhBadge();
   onScroll();
 }
 setBackground();
 startCheckin();
+// Check-ins wait while the Gate has sent you here: that visit is about the app you were opening.
+if (!FROM) hhTick();
 renderAll();
 if (OPEN_TAB === 'data' || OPEN_TAB === 'insights') showTab(OPEN_TAB);
+var HH_GOT = HH_RET ? hhAIReply(HH_RET) : null;
+if (HH_ASK){ hh().lastSiri = T(); hhSend(HH_ASK, true); }
+if (OPEN_TAB === 'honcho' || HH_RET || HH_ASK) showTab('honcho');
+else hhBadge();
 if (RAWPICK){ var aip = parseAIPick(RAWPICK); if (aip) openAIPick(aip); else toast('The AI answer came back in a format the Hub could not read. Try again.'); }
 else if (BACKUP_OPEN) openBackup();
 else if (WD_FORCE){ var wdc = $('#wdCard'); if (wdc) setTimeout(function(){ wdc.scrollIntoView({ behavior:'smooth', block:'center' }); }, 300); }
-else if (recapDue()) openRecap();
+else if (!HH_RET && !HH_ASK && recapDue()) openRecap();
 if (AUTO_ADDED && FROM) toast((AUTO_ADDED === 'new' ? 'Added ' : 'Brought back ') + appById(FROM).name + ' to your covered apps.');
 else if (BACKEDUP) toast('Backed up to iCloud Drive.');
+else if (HH_RET && !HH_GOT) toast('Ignored an AI answer the Hub didn\'t ask for.');
 else if (SYNCED || (INGESTED && !FROM)) toast(INGESTED && INGESTED.added ? 'Synced ' + INGESTED.added + ' new lines from your shortcuts.' : 'Up to date. No new lines from your shortcuts.');
 setInterval(function(){ var c = $('#clock'), d = now(); if (c) c.textContent = fmtTime(d) + ' · ' + d.toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' }); }, 20000);
+setInterval(function(){ if (!FROM && !document.hidden && hhTick()) hhRefresh(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && !FROM && hhTick()) hhRefresh(); });
 window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn, openLink:openLink,
   parseTime:parseTime, rowsFromCSV:rowsFromCSV, ingestRows:ingestRows, buildCSV:buildCSV, importText:importText, sessMin:sessMin, minDay:minDay,
-  riskWindows:riskWindows, attribution:attribution, weekStats:weekStats };
+  riskWindows:riskWindows, attribution:attribution, weekStats:weekStats, T:T, save:save,
+  hh:hh, hhSend:hhSend, hhRoute:hhRoute, hhBrief:hhBrief, hhChecks:hhChecks, hhTick:hhTick, hhSnapshot:hhSnapshot, hhAIPrompt:hhAIPrompt, hhAIReply:hhAIReply,
+  hhPlanDay:hhPlanDay, hhWeekMsg:hhWeekMsg, hhScore:hhScore, hhProfile:hhProfile, hhMoves:hhMoves, hhDo:hhDo, hhMsg:hhMsg, hhNever:hhNever, hhDrift:hhDrift, hhOneFix:hhOneFix };
 // Offline support + ask the browser not to clear this data.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
