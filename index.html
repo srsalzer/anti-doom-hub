@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b0f1a">
 <meta name="robots" content="noindex">
 <title>Hub</title>
+<meta name="claude:search" content="Anti-Doom Hub is a dark, phone-sized app that stands between you and endless scrolling. Before a social app opens it asks a quick check-in question and offers better moves, and it charts screen time, risky hours and streaks. Head Honcho, a chat coach, answers questions about your usage and plans study and wind-down blocks. Also known as a screen-time tracker, digital wellbeing dashboard or habit coach.">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -337,8 +338,16 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,2
 'use strict';
 var BASE = JSON.stringify(window.HUB_CONFIG), C = window.HUB_CONFIG, QB = window.HUB_QUESTIONS || [], FU = window.HUB_FOLLOWUPS || {}, PK_DATA = window.HUB_PICKS || { books:[], movies:[] };
 var KEY = 'hub.v1', DKEY = 'hub.debugClock';
-var params = new URLSearchParams(location.search);
-var DEBUG = params.get('debug') === '1';
+// A test copy inside another page's frame (a claude.ai preview). Shortcuts can't run there and its address can't carry
+// ?from= or #honcho=, so links only say what they'd do and the test tools stand in for the rest.
+var PREVIEW = (function(){ try { return window.self !== window.top; } catch(e){ return true; } })();
+function sget(k, ss){ try { return (ss ? sessionStorage : localStorage).getItem(k); } catch(e){ return null; } }
+function sset(k, v, ss){ try { var st = ss ? sessionStorage : localStorage; if (v == null) st.removeItem(k); else st.setItem(k, v); } catch(e){} }
+// The test tools reopen a preview with a pretend query, since it can't change its own address.
+var SIMQ = PREVIEW ? sget('hub.simQ', true) : null;
+if (SIMQ) sset('hub.simQ', null, true);
+var params = new URLSearchParams(SIMQ || location.search);
+var DEBUG = params.get('debug') === '1' || PREVIEW;
 // true when running as the Home Screen web app, false in a Safari tab. iPhone gives each its own storage.
 var IS_APP = !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 
@@ -601,7 +610,7 @@ var VISIT = FROM ? 'v' + T() : null;
 var passIssued = false, visitWon = false, abandonLogged = false;
 if (FROM) log('redirect_shown', FROM, { visit:VISIT, checkin:CHECKIN });
 // Clean the URL so a reload doesn't count as another open.
-try { history.replaceState(null, '', location.pathname + (DEBUG ? '?debug=1' : '')); } catch(e){}
+if (!PREVIEW){ try { history.replaceState(null, '', location.pathname + (DEBUG ? '?debug=1' : '')); } catch(e){} }
 
 /* ---------- derived data ---------- */
 function appById(id){
@@ -829,11 +838,19 @@ function buildContext(){
 /* ---------- actions that leave the page ---------- */
 function shortcut(name, text){ return 'shortcuts://run-shortcut?name=' + encodeURIComponent(name) + '&input=text&text=' + encodeURIComponent(text); }
 function go(url){
-  if (DEBUG) toast('Would open: ' + decodeURIComponent(url).slice(0, 90));
   window.__lastNav = url;
-  if (DEBUG && localStorage.getItem('hub.dryRun') === '1') return;
+  if (PREVIEW){ toast('On your phone this ' + navWhat(url) + '.'); return; }
+  if (DEBUG) toast('Would open: ' + decodeURIComponent(url).slice(0, 90));
+  if (DEBUG && sget('hub.dryRun') === '1') return;
   // Navigate right away (still inside the tap) so universal links like claude.ai open the app.
   if (DEBUG) setTimeout(function(){ location.href = url; }, 600); else location.href = url;
+}
+// What a link would do, for the test copy's toast.
+function navWhat(url){
+  var m = /^shortcuts:\/\/run-shortcut\?name=([^&]*)/.exec(url), h = /^https?:\/\/([^\/?#]+)/i.exec(url);
+  if (m) return 'runs your “' + decodeURIComponent(m[1]) + '” shortcut';
+  if (/^sms:/i.test(url)) return 'opens Messages';
+  return h ? 'opens ' + h[1] : 'opens the ' + url.split(':')[0] + ' app';
 }
 // Apps that open with a plain link, so Safari doesn't ask "Open in Shortcuts?".
 // claude.ai is a universal link to the Claude app; sms: opens Messages. Anything else goes through Hub Open.
@@ -897,10 +914,13 @@ function setBackground(){
     'linear-gradient(160deg,' + place.g[0] + ',' + place.g[1] + ')';
   bg.style.backgroundImage = grad;
   var url = 'https://images.unsplash.com/photo-' + place.photo + '?w=1200&q=75&auto=format&fit=crop';
-  var img = new Image();
-  img.onload = function(){ bg.style.backgroundImage = 'url("' + url + '"),' + grad; };
-  img.src = url;
-  $('#credit').innerHTML = esc(place.name) + '. Photo via <a href="https://unsplash.com" style="color:inherit">Unsplash</a>.';
+  // A preview frame may only load its own files, so it keeps the gradient.
+  if (!PREVIEW){
+    var img = new Image();
+    img.onload = function(){ bg.style.backgroundImage = 'url("' + url + '"),' + grad; };
+    img.src = url;
+  }
+  $('#credit').innerHTML = esc(place.name) + (PREVIEW ? '.' : '. Photo via <a href="https://unsplash.com" style="color:inherit">Unsplash</a>.');
 }
 function greeting(d){ var h = d.getHours(), n = C.name ? ', ' + C.name : ''; if (isLate(d) || h < 5) return 'Still up' + n + '?'; if (h < 12) return 'Good morning' + n; if (h < 17) return 'Good afternoon' + n; if (h < 22) return 'Good evening' + n; return 'Late one' + n; }
 function renderHero(){
@@ -949,8 +969,17 @@ function backupDue(){
   if (S.lastExport) return T() - S.lastExport >= C.backupEveryDays * DAY;
   return dataDays() >= 3;
 }
+// Top card in a test copy: what can't run here, and a quick way to fill it.
+function previewCardHTML(){
+  var empty = !S.events.length && !S.log.length;
+  return '<div class="card" style="--c:var(--calm)"><h3>Test copy</h3><div style="font-size:18px;font-weight:700">' +
+    (empty ? 'Nothing logged yet. Fill it with sample data to see every screen.' : 'Tap around. This copy keeps its own data, apart from the Hub on your phone.') + '</div>' +
+    '<div class="small muted" style="margin-top:4px">Shortcuts, backups and the on-device AI can\'t run in this preview, so their buttons say what they\'d do instead. <b>Test tools</b> (top right) change the time and fake a check-in from Instagram.</div>' +
+    '<div class="row"><button class="btn" data-dbg="pv-hide">Hide</button>' +
+    (empty ? '<button class="btn primary" data-dbg="seed28">Fill with sample data</button>' : '<button class="btn primary" data-dbg="checkin">Try the Instagram gate</button>') + '</div></div>';
+}
 function renderPinned(){
-  var h = '';
+  var h = PREVIEW && !sget('hub.pvHide', true) ? previewCardHTML() : '';
   if (!S.personal) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Load your personal settings</b><div class="small muted">Pick your private settings file, or paste it. It stays on this phone.</div></div><button class="btn primary" data-act="import">Load file</button></div>' +
     '<div class="card" id="pasteCard"><b>Or paste your settings</b><textarea id="pasteBox" placeholder="Paste the settings text here" style="margin-top:8px"></textarea><button class="btn primary full" style="margin-top:8px" data-act="paste-load">Load pasted settings</button></div>';
   if (IS_APP && !S.splitTipDone){
@@ -1344,7 +1373,7 @@ function renderPicker(){
   $('#sheetRoot').innerHTML = h + '</div></div>';
 }
 function closePicker(){ PK = null; $('#sheetRoot').innerHTML = ''; renderAll(); }
-function openExternal(url){ if (DEBUG) toast('Would open: ' + url.slice(0, 90)); window.__lastNav = url; if (!(DEBUG && localStorage.getItem('hub.dryRun') === '1')) window.open(url, '_blank'); }
+function openExternal(url){ window.__lastNav = url; if (PREVIEW){ toast('On your phone this ' + navWhat(url) + '.'); return; } if (DEBUG) toast('Would open: ' + url.slice(0, 90)); if (!(DEBUG && sget('hub.dryRun') === '1')) window.open(url, '_blank'); }
 
 /* ---------- Sunday recap ---------- */
 function recapBoundary(){
@@ -1715,7 +1744,7 @@ function copyCardHTML(){
     '<div class="row"><button class="btn" data-act="sync-copy">Copy my data</button></div>' +
     '<textarea id="syncBox" placeholder="Paste data from the other copy here" style="margin-top:8px"></textarea><button class="btn full" style="margin-top:8px" data-act="sync-merge">Merge pasted data</button></div>';
 }
-function hubURL(){ return location.protocol === 'file:' ? 'https://YOUR-HUB-ADDRESS/' : location.origin + location.pathname.replace(/index\.html$/, ''); }
+function hubURL(){ return location.protocol === 'file:' || PREVIEW ? 'https://YOUR-HUB-ADDRESS/' : location.origin + location.pathname.replace(/index\.html$/, ''); }
 function lastOf(ev, val){ for (var i = S.log.length - 1; i >= 0; i--){ var r = S.log[i]; if (r.ev === ev && (val == null || r.val === val)) return r.t; } return 0; }
 function lastEvent(type){ for (var i = S.events.length - 1; i >= 0; i--) if (S.events[i].type === type) return S.events[i].t; return 0; }
 function lastSeen(id){
@@ -3070,35 +3099,45 @@ function renderDebug(){
   if (!DEBUG) return;
   var d = dbgClock(), cur = new Date(T());
   var local = cur.getFullYear() + '-' + pad(cur.getMonth() + 1) + '-' + pad(cur.getDate()) + 'T' + pad(cur.getHours()) + ':' + pad(cur.getMinutes());
-  $('#dbgRoot').innerHTML = '<div class="dbg"><div class="panel" id="dbgPanel" ' + (sessionStorage.getItem('dbgOpen') ? '' : 'hidden') + '>' +
-    '<b>Debug clock</b> ' + (d ? '(fake)' : '(real)') + '<input type="datetime-local" id="dbgTime" value="' + local + '" style="margin:6px 0">' +
+  $('#dbgRoot').innerHTML = '<div class="dbg"><div class="panel" id="dbgPanel" ' + (sget('dbgOpen', true) ? '' : 'hidden') + '>' +
+    '<b>' + (PREVIEW ? 'Clock' : 'Debug clock') + '</b> ' + (d ? '(fake)' : '(real)') + '<input type="datetime-local" id="dbgTime" value="' + local + '" style="margin:6px 0">' +
     '<button class="btn" data-dbg="set">Set clock</button><button class="btn" data-dbg="late">Tonight 00:30</button><button class="btn" data-dbg="sunday">Next Sunday 9:00</button>' +
     '<button class="btn" data-dbg="plus3">+3 days</button><button class="btn" data-dbg="plus15">+15 days</button><button class="btn" data-dbg="real">Real clock</button>' +
     '<button class="btn" data-dbg="checkin">Simulate check-in (bank)</button><button class="btn" data-dbg="checkinai">Simulate check-in (on-device q)</button>' +
-    '<button class="btn" data-dbg="seed">Seed 10 days of fake data</button><button class="btn" data-dbg="dry">Dry run links: ' + (localStorage.getItem('hub.dryRun') === '1' ? 'on' : 'off') + '</button>' +
+    '<button class="btn" data-dbg="seed">Seed 10 days of fake data</button><button class="btn" data-dbg="seed28">Seed 4 weeks of fake data</button>' +
+    (PREVIEW ? '<button class="btn" data-dbg="restart">Restart the Hub</button>' : '<button class="btn" data-dbg="dry">Dry run links: ' + (sget('hub.dryRun') === '1' ? 'on' : 'off') + '</button>') +
     '<button class="btn" data-dbg="reset" style="color:#ff6961">Reset all data</button></div>' +
-    '<button class="btn" data-dbg="toggle" style="min-height:34px;padding:6px 12px">Debug</button></div>';
+    '<button class="btn" data-dbg="toggle" style="min-height:34px;padding:6px 12px">' + (PREVIEW ? 'Test tools' : 'Debug') + '</button></div>';
 }
-function setClock(ms){ localStorage.setItem(DKEY, JSON.stringify({ fake:ms, real:Date.now() })); location.reload(); }
+function setClock(ms){ sset(DKEY, JSON.stringify({ fake:ms, real:Date.now() })); location.reload(); }
+// Reopen as if a shortcut had sent you here. A preview can't change its own address, so the query rides along in sessionStorage.
+function relaunch(q){ if (PREVIEW){ sset('hub.simQ', q, true); location.reload(); } else location.href = location.pathname + '?' + q; }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-dbg]'); if (!b) return;
   var k = b.dataset.dbg, t = T(), d;
-  if (k === 'toggle'){ if (sessionStorage.getItem('dbgOpen')) sessionStorage.removeItem('dbgOpen'); else sessionStorage.setItem('dbgOpen', '1'); renderDebug(); }
+  if (k === 'toggle'){ sset('dbgOpen', sget('dbgOpen', true) ? null : '1', true); renderDebug(); }
   if (k === 'set'){ var v = $('#dbgTime').value; if (v) setClock(new Date(v).getTime()); }
   if (k === 'late'){ d = new Date(t); if (d.getHours() >= 6) d = new Date(t + DAY); d.setHours(0, 30, 0, 0); setClock(d.getTime()); }
   if (k === 'sunday'){ d = new Date(t + DAY); while (d.getDay() !== 0) d = new Date(d.getTime() + DAY); d.setHours(9, 0, 0, 0); setClock(d.getTime()); }
   if (k === 'plus3') setClock(t + 3 * DAY);
   if (k === 'plus15') setClock(t + 15 * DAY);
-  if (k === 'real'){ localStorage.removeItem(DKEY); location.reload(); }
-  if (k === 'checkin') location.href = location.pathname + '?debug=1&from=instagram&checkin=1';
-  if (k === 'checkinai') location.href = location.pathname + '?debug=1&from=instagram&checkin=1&q=' + encodeURIComponent('Is ' + C.moves[0].title.toLowerCase() + ' a better call right now?');
-  if (k === 'dry'){ localStorage.setItem('hub.dryRun', localStorage.getItem('hub.dryRun') === '1' ? '0' : '1'); renderDebug(); }
-  if (k === 'reset'){ if (confirm('Erase all Hub data on this phone?')){ localStorage.removeItem(KEY); location.reload(); } }
-  if (k === 'seed'){ seed(); location.reload(); }
+  if (k === 'real'){ sset(DKEY, null); location.reload(); }
+  if (k === 'checkin') relaunch('debug=1&from=instagram&checkin=1');
+  if (k === 'checkinai') relaunch('debug=1&from=instagram&checkin=1&q=' + encodeURIComponent('Is ' + C.moves[0].title.toLowerCase() + ' a better call right now?'));
+  if (k === 'dry'){ sset('hub.dryRun', sget('hub.dryRun') === '1' ? '0' : '1'); renderDebug(); }
+  if (k === 'restart') location.reload();
+  // Two taps instead of a confirm box, which a preview frame can't show.
+  if (k === 'reset'){
+    if (b.dataset.armed){ sset(KEY, null); location.reload(); }
+    else { b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(function(){ if (b.isConnected){ delete b.dataset.armed; b.textContent = 'Reset all data'; } }, 4000); }
+  }
+  if (k === 'seed' || k === 'seed28'){ seed(k === 'seed' ? 10 : 28); location.reload(); }
+  if (k === 'pv-hide'){ sset('hub.pvHide', '1', true); renderPinned(); }
 });
-function seed(){
+function seed(days){
+  days = days || 10;
   var t = T(), tags = ['sports','music','friends','memes','news','other'], reasons = ['tired','bored','avoiding','chill'], ids = C.moves.map(function(m){ return m.id; });
-  for (var day = 10; day >= 1; day--){
+  for (var day = days; day >= 1; day--){
     var n = 3 + Math.floor(Math.random() * 6);
     for (var i = 0; i < n; i++){
       var hr = pick([9, 12, 14, 16, 19, 21, 22, 23, 0, 1]), ts = dayStart(t - day * DAY) + hr * HOUR + Math.floor(Math.random() * 50) * MIN;
@@ -3116,7 +3155,9 @@ function seed(){
           S.log.push({ t:ts + 8000, ev:'open', app:app, val:'pass' }, { t:ts + 8000 + Math.round(used * MIN), ev:'close', app:app, val:'' }); }
       } else {
         q.redirected = true;
-        if (Math.random() < .6) S.events.push({ t:ts + 4000, type:'move_chosen', app:app, data:{ move:pick(ids), visit:visit } });
+        // Picking a move also stamps it as done, as the real flow does, so drift check-ins read true.
+        if (Math.random() < .6){ var mid = pick(ids), sm = S.moves[mid] = S.moves[mid] || {}; sm.lastDone = Math.max(sm.lastDone || 0, ts + 4000);
+          S.events.push({ t:ts + 4000, type:'move_chosen', app:app, data:{ move:mid, visit:visit } }); }
         S.events.push({ t:ts + 6000, type:'abandoned', app:app, data:{ visit:visit } });
       }
     }
@@ -3125,7 +3166,7 @@ function seed(){
     S.log.push({ t:lt, ev:'open', app:la, val:'pass' }, { t:lt + 7 * MIN, ev:'close', app:la, val:'' }); }
   S.log.push({ t:dayStart(t - DAY) + 23 * HOUR, ev:'winddown', app:null, val:'' }, { t:dayStart(t - DAY) + 16 * HOUR, ev:'timer', app:'Study block', val:'25' });
   S.events.sort(function(a, b){ return a.t - b.t; }); S.questionsShown.sort(function(a, b){ return a.t - b.t; }); S.sessions.sort(function(a, b){ return a.start - b.start; });
-  S.log.sort(byT); S.firstSeen = Math.min(S.firstSeen || t, dayStart(t - 10 * DAY));
+  S.log.sort(byT); S.firstSeen = Math.min(S.firstSeen || t, dayStart(t - days * DAY));
   save();
 }
 
@@ -3162,12 +3203,14 @@ setInterval(function(){ if (!FROM && !document.hidden && hhTick()) hhRefresh(); 
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && !FROM && hhTick()) hhRefresh(); });
 window.__hub = { S:function(){ return S; }, buildContext:buildContext, cleanQ:cleanQ, pickBank:pickBank, streakInfo:streakInfo, mergeIn:mergeIn, openLink:openLink,
   parseTime:parseTime, rowsFromCSV:rowsFromCSV, ingestRows:ingestRows, buildCSV:buildCSV, importText:importText, sessMin:sessMin, minDay:minDay,
-  riskWindows:riskWindows, attribution:attribution, weekStats:weekStats, T:T, save:save,
+  riskWindows:riskWindows, attribution:attribution, weekStats:weekStats, T:T, save:save, PREVIEW:PREVIEW,
   hh:hh, hhSend:hhSend, hhRoute:hhRoute, hhBrief:hhBrief, hhChecks:hhChecks, hhTick:hhTick, hhSnapshot:hhSnapshot, hhAIPrompt:hhAIPrompt, hhAIReply:hhAIReply,
   hhPlanDay:hhPlanDay, hhWeekMsg:hhWeekMsg, hhScore:hhScore, hhProfile:hhProfile, hhMoves:hhMoves, hhDo:hhDo, hhMsg:hhMsg, hhNever:hhNever, hhDrift:hhDrift, hhOneFix:hhOneFix };
-// Offline support + ask the browser not to clear this data.
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+// Offline support + ask the browser not to clear this data. A preview frame can have neither.
+if (!PREVIEW){ try {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+} catch(e){} }
 })();
 </script>
 </body>
